@@ -18,6 +18,7 @@ Links:
 - [Goals](#goals)
 - [Deployment](#deployment)
   - [Railway](#railway)
+    - [Railway changes through GitHub](#railway-changes-through-github)
 - [Future architecture](#future-architecture)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
@@ -230,6 +231,16 @@ still contains the TOML files.
 
 See the [Railway IaC migration guide](https://docs.railway.com/infrastructure-as-code#migrating-from-config-as-code)
 for the cutover procedure.
+
+#### Railway changes through GitHub
+
+Create a Railway project token scoped to Catena's `production` environment and
+store it as the `RAILWAY_TOKEN` GitHub Actions repository secret. The
+[Railway config workflow](.github/workflows/railway-config.yml) posts a plan on
+same-repository pull requests to `main` that change `.railway/` or the workflow.
+Review the plan before merging. The merge applies that exact plan. If Railway
+or the merged `.railway/` tree has changed since planning, run a fresh plan
+before applying. Destructive plans require a separate manual apply.
 
 The current infrastructure shape is roughly:
 
