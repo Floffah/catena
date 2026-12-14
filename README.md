@@ -234,13 +234,17 @@ for the cutover procedure.
 
 #### Railway changes through GitHub
 
-Create a Railway project token scoped to Catena's `production` environment and
-store it as the `RAILWAY_TOKEN` GitHub Actions repository secret. The
-[Railway config workflow](.github/workflows/railway-config.yml) posts a plan on
-same-repository pull requests to `main` that change `.railway/` or the workflow.
-Review the plan before merging. The merge applies that exact plan. If Railway
-or the merged `.railway/` tree has changed since planning, run a fresh plan
-before applying. Destructive plans require a separate manual apply.
+The [Railway workflow](.github/workflows/railway-config.yml) evaluates
+`.railway/railway.ts` on pull requests without Railway credentials. A push to
+`main` that changes `.railway/` or the workflow runs a fresh production plan
+and applies it in the same job. The plan stays on the runner. Destructive
+plans require a separate manual apply.
+
+Restrict the GitHub `production` environment to the `main` branch. Store a
+Railway project token scoped to Catena's production environment as
+`RAILWAY_PRODUCTION_TOKEN` in that GitHub environment. Remove any superseded
+`RAILWAY_TOKEN` repository secret from the earlier workflow. For a live plan
+before merging, run `railway config plan` locally.
 
 The current infrastructure shape is roughly:
 
