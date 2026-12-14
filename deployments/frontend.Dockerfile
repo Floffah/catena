@@ -1,4 +1,6 @@
-FROM oven/bun:1-alpine AS builder
+FROM oven/bun:1.4.5-alpine AS bun
+
+FROM bun AS builder
 WORKDIR /app
 
 COPY . .
@@ -17,7 +19,7 @@ ENV NEXT_TELEMETRY_DISABLED=1
 
 RUN bun --bun run --cwd web build
 
-FROM oven/bun:1-alpine AS runner
+FROM bun AS runner
 WORKDIR /app/web
 
 ENV NODE_ENV=production

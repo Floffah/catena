@@ -201,8 +201,8 @@ serves `api.oncatena.com`. Railway stores the Clerk variables referenced by
 `preserve()`. Set those variables on the corresponding services when setting
 up a new environment.
 
-Use Railway CLI 5.76.2 or newer and Node.js 24 or newer. From the repository
-root, install the IaC SDK and link the existing project and environment.
+Use Bun 1.4.5, Railway CLI 5.76.2 or newer, and Node.js 24 or newer. From the
+repository root, install the IaC SDK and link the existing project and environment.
 
 ```sh
 bun install --cwd .railway --frozen-lockfile
