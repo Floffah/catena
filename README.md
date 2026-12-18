@@ -201,6 +201,14 @@ serves `api.oncatena.com`. Railway stores the Clerk variables referenced by
 `preserve()`. Set those variables on the corresponding services when setting
 up a new environment.
 
+Manage the Postgres image update policy in Railway under **Postgres → Settings
+→ Source → Configure Auto Updates**. Catena production uses **Patch** updates
+with the **Night** window (02:00–06:00 UTC daily). Railway IaC skips comparisons
+of the database update policy when the image tag matches. After Railway updates
+the image, sync the pinned Postgres tag in `.railway/railway.ts` before applying
+another IaC plan so it does not revert the patch. See the
+[Railway image auto updates guide](https://docs.railway.com/deployments/image-auto-updates).
+
 Use Bun 1.4.5, Railway CLI 5.76.2 or newer, and Node.js 24 or newer. From the
 repository root, install the IaC SDK and link the existing project and environment.
 

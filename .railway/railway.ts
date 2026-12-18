@@ -2,7 +2,6 @@ import {
     database,
     defineRailway,
     github,
-    image,
     preserve,
     project,
     service,
@@ -31,16 +30,6 @@ export default defineRailway(() => {
         image: postgresImage,
         defaultMountPath: "/var/lib/postgresql/data",
         region,
-    });
-    postgres.source = image(postgresImage, {
-        autoUpdates: {
-            type: "patch",
-            schedule: Array.from({ length: 7 }, (_, day) => ({
-                day,
-                startHour: 2,
-                endHour: 6,
-            })),
-        },
     });
     postgres.networking = { privateNetworkEndpoint: "postgres" };
     const postgresVolume = volume("postgres-volume", volumeSettings);
