@@ -17,6 +17,8 @@ Links:
 - [Roadmap](#roadmap)
 - [Goals](#goals)
 - [Deployment](#deployment)
+  - [Railway](#railway)
+    - [Railway changes through GitHub](#railway-changes-through-github)
 - [Future architecture](#future-architecture)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
@@ -190,10 +192,67 @@ For the best user experience, the frontend and backend should sit behind a rever
 For deploying all of the above we provide a `frontend`, `api`, and `proxy` Dockerfile in the `deployments` directory. Currently there is no docker compose file to orchestrate these but it's planned for individuals looking to self-host a basic instance.
 These containers don't rely on any more information than is in the example .env files, except for the variables used in the Caddyfile.
 
-Currently the official production instance is deployed on Railway so a Railway template can be provided in the future. There are very minimal railway configs in the `deployments` directory but they are not currently sufficient for a full deployment, but will need extra environment configuration and volume mounting setup to work properly. 
+### Railway
 
-An example of a potential railway setup using all of the above components and puzzle pieces is:
-![Example Railway Setup](./assets/railway-diagram.png)
+The official Railway project is defined in [`.railway/railway.ts`](.railway/railway.ts).
+It manages the backend, frontend, Caddy, Postgres, and their persistent volumes.
+Caddy serves `oncatena.com` and redirects `www.oncatena.com`. The backend also
+serves `api.oncatena.com`. Railway stores the Clerk variables referenced by
+`preserve()`. Set those variables on the corresponding services when setting
+up a new environment.
+
+Manage the Postgres image update policy in Railway under **Postgres → Settings
+→ Source → Configure Auto Updates**. Catena production uses **Patch** updates
+with the **Night** window (02:00–06:00 UTC daily). Railway IaC skips comparisons
+of the database update policy when the image tag matches. After Railway updates
+the image, sync the pinned Postgres tag in `.railway/railway.ts` before applying
+another IaC plan so it does not revert the patch. See the
+[Railway image auto updates guide](https://docs.railway.com/deployments/image-auto-updates).
+
+Use Bun 1.4.5, Railway CLI 5.76.2 or newer, and Node.js 24 or newer. From the
+repository root, install the IaC SDK and link the existing project and environment.
+
+```sh
+bun install --cwd .railway --frozen-lockfile
+railway link --project catena --environment production
+railway config plan
+```
+
+For the first cutover, run `railway config migrate status` to confirm that the
+legacy config paths are on `backend`, `frontend`, and `Caddy`. Run
+`railway config migrate cutover` to clear those paths in the linked environment,
+then review a saved plan from the committed IaC before applying it.
+
+```sh
+plan_dir=$(mktemp -d)
+railway config plan --out "$plan_dir/catena-railway-plan.json"
+railway config apply --plan "$plan_dir/catena-railway-plan.json"
+```
+
+Confirm the plan keeps both existing volumes attached and preserves the Postgres
+service and its credentials. Apply before merging the TOML deletions into
+`main`. Coordinate the cutover and apply in one deployment window. Railway can
+deploy a new commit on `main` using dashboard settings if it arrives between
+those steps. The CLI's `railway config migrate undo` restores the legacy paths
+using the local cutover snapshot if the cutover must be reversed while `main`
+still contains the TOML files.
+
+See the [Railway IaC migration guide](https://docs.railway.com/infrastructure-as-code#migrating-from-config-as-code)
+for the cutover procedure.
+
+#### Railway changes through GitHub
+
+The [Railway workflow](.github/workflows/railway-config.yml) evaluates
+`.railway/railway.ts` on pull requests without Railway credentials. A push to
+`main` that changes `.railway/` or the workflow runs a fresh production plan
+and applies it in the same job. The plan stays on the runner. Destructive
+plans require a separate manual apply.
+
+Restrict the GitHub `production` environment to the `main` branch. Store a
+Railway project token scoped to Catena's production environment as
+`RAILWAY_PRODUCTION_TOKEN` in that GitHub environment. Remove any superseded
+`RAILWAY_TOKEN` repository secret from the earlier workflow. For a live plan
+before merging, run `railway config plan` locally.
 
 The current infrastructure shape is roughly:
 

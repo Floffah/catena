@@ -3,6 +3,7 @@
 .git
 .idea
 .next
+.railway
 build
 coverage.out
 node_modules

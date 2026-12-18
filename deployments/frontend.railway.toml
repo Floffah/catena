@@ -1,8 +1,0 @@
-[build]
-builder = "DOCKERFILE"
-dockerfilePath = "deployments/frontend.Dockerfile"
-watchPatterns = ["web/**", "deployments/frontend*"]
-
-[deploy]
-healthcheckPath = "/"
-restartPolicyType = "ALWAYS"

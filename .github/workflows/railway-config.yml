@@ -1,0 +1,70 @@
+name: Railway config
+
+on:
+    pull_request:
+        branches: [main]
+        paths:
+            - ".railway/**"
+            - ".github/workflows/railway-config.yml"
+    push:
+        branches: [main]
+        paths:
+            - ".railway/**"
+            - ".github/workflows/railway-config.yml"
+
+permissions:
+    contents: read
+
+jobs:
+    validate:
+        if: github.event_name == 'pull_request'
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+              with:
+                  persist-credentials: false
+            - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+              with:
+                  bun-version-file: .railway/package.json
+            - name: Evaluate Railway configuration
+              working-directory: .railway
+              run: |
+                  bun install --frozen-lockfile
+                  bun -e '
+                      import { createRailwayContext, project } from "railway/iac";
+                      import railway from "./railway.ts";
+                      await railway(createRailwayContext({ environment: "production" }), project);
+                  '
+
+    apply:
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        runs-on: ubuntu-latest
+        environment: production
+        concurrency:
+            group: railway-production
+            cancel-in-progress: false
+        steps:
+            - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+              with:
+                  ref: refs/heads/main
+                  persist-credentials: false
+            - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+              with:
+                  node-version: 24
+                  package-manager-cache: false
+            - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+              with:
+                  bun-version-file: .railway/package.json
+            - name: Install Railway CLI and SDK
+              run: |
+                  npm install --global @railway/cli@5.76.2
+                  bun install --cwd .railway --frozen-lockfile
+            - name: Plan and apply production configuration
+              env:
+                  RAILWAY_TOKEN: ${{ secrets.RAILWAY_PRODUCTION_TOKEN }}
+              run: |
+                  : "${RAILWAY_TOKEN:?Set RAILWAY_PRODUCTION_TOKEN in the GitHub production environment}"
+                  plan_dir=$(mktemp -d)
+                  trap 'rm -rf -- "$plan_dir"' EXIT
+                  railway config plan --environment production --out "$plan_dir/plan.json"
+                  railway config apply --plan "$plan_dir/plan.json" --yes
