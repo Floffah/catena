@@ -5,24 +5,24 @@ import { IconLayoutSidebar } from "@tabler/icons-react";
 import { type VariantProps, cva } from "class-variance-authority";
 import { Slot } from "radix-ui";
 
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Separator } from "@/components/ui/separator";
+import { Button } from "@catena/ui/components/Button";
+import { Input } from "@catena/ui/components/Input";
+import { Separator } from "@catena/ui/components/Separator";
 import {
     Sheet,
     SheetContent,
     SheetDescription,
     SheetHeader,
     SheetTitle,
-} from "@/components/ui/sheet";
-import { Skeleton } from "@/components/ui/skeleton";
+} from "@catena/ui/components/Sheet";
+import { Skeleton } from "@catena/ui/components/Skeleton";
 import {
     Tooltip,
     TooltipContent,
     TooltipTrigger,
-} from "@/components/ui/tooltip";
-import { useIsMobile } from "@/hooks/use-mobile";
-import { cn } from "@/lib/utils";
+} from "@catena/ui/components/Tooltip";
+import { useIsMobile } from "@catena/ui/hooks/useIsMobile";
+import { cn } from "@catena/ui/lib/cn";
 
 const SIDEBAR_COOKIE_NAME = "sidebar_state";
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7;

@@ -1,0 +1,114 @@
+---
+import { Button } from "@catena/ui/components/Button";
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
+} from "@catena/ui/components/Card";
+
+import "../globals.css";
+---
+
+<!doctype html>
+<html lang="en" class="antialiased">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="robots" content="noindex" />
+        <title>Catena is starting</title>
+        <script is:inline>
+            document.documentElement.classList.toggle(
+                "dark",
+                window.matchMedia("(prefers-color-scheme: dark)").matches,
+            );
+        </script>
+    </head>
+    <body class="grid min-h-svh place-items-center p-6">
+        <main class="w-full max-w-md">
+            <Card className="gap-5 py-5">
+                <CardHeader className="gap-2">
+                    <CardTitle>
+                        <h1 class="text-2xl font-semibold tracking-tight">
+                            Catena is starting
+                        </h1>
+                    </CardTitle>
+                    <CardDescription className="text-sm">
+                        The site will open automatically when it’s ready.
+                    </CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <div
+                        id="actions"
+                        class="flex flex-wrap items-center justify-between gap-3"
+                        hidden
+                    >
+                        <span class="flex items-center gap-2 text-muted-foreground">
+                            <span
+                                class="size-2 rounded-full bg-muted-foreground"
+                                aria-hidden="true"
+                            ></span>
+                            <span id="status" role="status">Waiting for Catena</span>
+                        </span>
+                        <Button type="button" id="retry" variant="outline" size="lg">
+                            Try again
+                        </Button>
+                    </div>
+                    <noscript>
+                        <p class="text-muted-foreground">Refresh this page in a moment to try again.</p>
+                    </noscript>
+                </CardContent>
+            </Card>
+        </main>
+        <script is:inline>
+            const actions = document.getElementById("actions");
+            const statusLabel = document.getElementById("status");
+            const retry = document.getElementById("retry");
+            const delays = [2, 3, 5, 8, 13, 20];
+            let attempt = 0;
+            let timer;
+
+            function schedule() {
+                if (attempt === delays.length) {
+                    statusLabel.textContent = "Still unavailable";
+                    return;
+                }
+                timer = window.setTimeout(check, delays[attempt++] * 1000);
+            }
+
+            async function check() {
+                window.clearTimeout(timer);
+                retry.disabled = true;
+                try {
+                    const response = await fetch(window.location.href, {
+                        method: "HEAD",
+                        headers: { Accept: "text/html" },
+                        cache: "no-store",
+                        redirect: "manual",
+                        signal: AbortSignal.timeout(8000),
+                    });
+                    if (response.type === "opaqueredirect" || response.status < 500) {
+                        statusLabel.textContent = "Opening Catena";
+                        window.location.reload();
+                        return;
+                    }
+                } catch {
+                    // A missed check is retried on the same schedule.
+                }
+                retry.disabled = false;
+                schedule();
+            }
+
+            retry.addEventListener("click", () => {
+                if (attempt === delays.length) {
+                    attempt = 0;
+                    statusLabel.textContent = "Waiting for Catena";
+                }
+                void check();
+            });
+            actions.hidden = false;
+            schedule();
+        </script>
+    </body>
+</html>

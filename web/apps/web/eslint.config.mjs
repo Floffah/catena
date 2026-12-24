@@ -2,6 +2,7 @@ import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 import prettierRecommended from "eslint-plugin-prettier/recommended";
 import { defineConfig, globalIgnores } from "eslint/config";
+import { fileURLToPath } from "node:url";
 
 const eslintConfig = defineConfig([
     ...nextVitals,
@@ -17,6 +18,9 @@ const eslintConfig = defineConfig([
         "./convex/_generated/**",
     ]),
     {
+        settings: {
+            next: { rootDir: fileURLToPath(new URL(".", import.meta.url)) },
+        },
         rules: {
             "react/no-children-prop": "warn",
         },

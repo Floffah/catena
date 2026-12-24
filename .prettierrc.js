@@ -12,7 +12,7 @@ module.exports = {
     tailwindStylesheet: "./web/apps/web/src/app/globals.css",
     tailwindFunctions: ["clsx", "cn", "cva"],
 
-    importOrder: ["<THIRD_PARTY_MODULES>", "@/(.*)$", "\\./(.*)$"],
+    importOrder: ["<THIRD_PARTY_MODULES>", "^(?:@/|@catena/ui/)", "\\./(.*)$"],
     importOrderSeparation: true,
     importOrderSortSpecifiers: true,
     importOrderGroupNamespaceSpecifiers: true,

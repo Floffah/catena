@@ -3,10 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
-import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
 import RepositoryBranchSelect from "@/components/views/RepositoryHomepage/RepositoryBranchSelect";
 import { serverGetRepository } from "@/lib/server/repository";
+import { Button } from "@catena/ui/components/Button";
+import { Separator } from "@catena/ui/components/Separator";
 
 export async function RepositoryHeader({
     ownerName,

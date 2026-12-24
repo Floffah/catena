@@ -1,6 +1,6 @@
 import ReadmeMarkdown from "@/components/ReadmeMarkdown";
-import { Card, CardContent } from "@/components/ui/card";
 import { serverGetRepositoryReadme } from "@/lib/server/repository";
+import { Card, CardContent } from "@catena/ui/components/Card";
 
 export async function RepositoryReadme({
     ownerName,

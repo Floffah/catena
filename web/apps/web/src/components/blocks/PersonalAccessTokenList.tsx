@@ -2,15 +2,15 @@
 
 import { IconKey, IconTrash } from "@tabler/icons-react";
 
-import { Button } from "@/components/ui/button";
+import { $api } from "@/lib/api";
+import { Button } from "@catena/ui/components/Button";
 import {
     Empty,
     EmptyDescription,
     EmptyHeader,
     EmptyMedia,
     EmptyTitle,
-} from "@/components/ui/empty";
-import { $api } from "@/lib/api";
+} from "@catena/ui/components/Empty";
 
 const dateFormatter = new Intl.DateTimeFormat("en-GB", {
     dateStyle: "medium",

@@ -6,6 +6,7 @@ const nextConfig: NextConfig = {
     reactStrictMode: true,
     reactCompiler: true,
     cacheComponents: false,
+    transpilePackages: ["@catena/ui"],
     output: "standalone",
     outputFileTracingRoot: path.join(__dirname, "../../.."),
 };

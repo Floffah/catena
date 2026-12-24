@@ -3,10 +3,10 @@
 import { useRouter } from "next/navigation";
 import { z } from "zod";
 
-import { Button } from "@/components/ui/button";
-import { FieldError } from "@/components/ui/field";
 import { useAppForm } from "@/hooks/useAppForm";
 import { $api } from "@/lib/api";
+import { Button } from "@catena/ui/components/Button";
+import { FieldError } from "@catena/ui/components/Field";
 
 const formSchema = z.object({
     title: z.string().refine((value) => value.trim().length > 0, {

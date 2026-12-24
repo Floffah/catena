@@ -8,9 +8,9 @@ import {
     createHighlighter,
 } from "shiki";
 
-import { cn } from "@/lib/utils";
 import lightTheme from "@/public/code-theme-light.json";
 import theme from "@/public/code-theme.json";
+import { cn } from "@catena/ui/lib/cn";
 
 enum SupportedLanguages {
     JavaScript = "javascript",

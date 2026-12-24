@@ -1,7 +1,12 @@
 import { IconFolderOff, IconFolderPlus } from "@tabler/icons-react";
 import { notFound } from "next/navigation";
 
-import { Button } from "@/components/ui/button";
+import RepositoryHomepage from "@/components/views/RepositoryHomepage";
+import {
+    serverGetRepository,
+    serverListRepositoryRefs,
+} from "@/lib/server/repository";
+import { Button } from "@catena/ui/components/Button";
 import {
     Empty,
     EmptyContent,
@@ -9,12 +14,7 @@ import {
     EmptyHeader,
     EmptyMedia,
     EmptyTitle,
-} from "@/components/ui/empty";
-import RepositoryHomepage from "@/components/views/RepositoryHomepage";
-import {
-    serverGetRepository,
-    serverListRepositoryRefs,
-} from "@/lib/server/repository";
+} from "@catena/ui/components/Empty";
 
 export default async function Page({
     params,

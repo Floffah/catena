@@ -5,7 +5,6 @@ import { Suspense } from "react";
 
 import UserAvatar from "@/components/UserAvatar";
 import UserProfileDialogButton from "@/components/UserProfileDialogButton";
-import { Button } from "@/components/ui/button";
 import ProfileReadme, {
     ProfileReadmeSkeleton,
 } from "@/components/views/ProfileReadme";
@@ -13,6 +12,7 @@ import ProfileRepositories, {
     ProfileRepositoriesSkeleton,
 } from "@/components/views/ProfileRepositories";
 import { serverGetUserForName } from "@/lib/server/users";
+import { Button } from "@catena/ui/components/Button";
 
 export default async function Page({
     params,

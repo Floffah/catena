@@ -1,0 +1,22 @@
+{
+    "$schema": "https://turborepo.dev/schema.json",
+    "remoteCache": {
+        "enabled": false
+    },
+    "tasks": {
+        "build": {
+            "dependsOn": ["^build"],
+            "inputs": ["$TURBO_DEFAULT$", ".env*"],
+            "env": [
+                "CATENA_DIRECT_INSTANCE_URL",
+                "CLERK_SECRET_KEY",
+                "NEXT_PUBLIC_*"
+            ],
+            "passThroughEnv": [
+                "ASTRO_TELEMETRY_DISABLED",
+                "NEXT_TELEMETRY_DISABLED"
+            ],
+            "outputs": [".next/**", "!.next/cache/**", "dist/**"]
+        }
+    }
+}

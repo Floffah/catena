@@ -4,9 +4,9 @@ import { notFound } from "next/navigation";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
-import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
 import { serverGetRepositoryIssue } from "@/lib/server/repository";
+import { Button } from "@catena/ui/components/Button";
+import { Separator } from "@catena/ui/components/Separator";
 
 const dateFormatter = new Intl.DateTimeFormat("en-GB", {
     dateStyle: "medium",

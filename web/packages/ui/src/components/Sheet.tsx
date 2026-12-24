@@ -4,8 +4,8 @@ import * as React from "react";
 import { IconX } from "@tabler/icons-react";
 import { Dialog as SheetPrimitive } from "radix-ui";
 
-import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { Button } from "@catena/ui/components/Button";
+import { cn } from "@catena/ui/lib/cn";
 
 function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
     return <SheetPrimitive.Root data-slot="sheet" {...props} />;

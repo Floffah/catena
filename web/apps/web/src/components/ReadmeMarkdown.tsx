@@ -5,7 +5,7 @@ import rehypeSlug from "rehype-slug";
 import remarkGfm from "remark-gfm";
 import { SKIP, visit } from "unist-util-visit";
 
-import ExpandableContent from "@/components/ExpandableContent";
+import ExpandableContent from "@catena/ui/components/ExpandableContent";
 
 const readmeHeadingPrefix = "readme-heading-";
 

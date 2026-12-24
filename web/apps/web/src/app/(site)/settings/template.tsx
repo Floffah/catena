@@ -3,7 +3,7 @@ import { PropsWithChildren } from "react";
 
 import SettingsNavLinkButton from "@/components/SettingsNavLinkButton";
 import UserProfileDialogButton from "@/components/UserProfileDialogButton";
-import { Button } from "@/components/ui/button";
+import { Button } from "@catena/ui/components/Button";
 
 export default function Template({ children }: PropsWithChildren) {
     return (

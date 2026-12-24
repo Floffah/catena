@@ -187,7 +187,13 @@ Catena currently has two main components:
   - Requires a postgres 18 or above database
   - Requires a persistent volume (at `/var/lib/catena/git` if using Docker) for storing bare Git repositories
 
-The root Bun workspace also includes `@catena/wake` in [`web/apps/wake`](web/apps/wake), a placeholder for the planned wake-up page.
+The Caddy image includes the static Astro wake-up page from [`@catena/wake`](web/apps/wake). Caddy checks API readiness before forwarding browser page requests to Next.js. While an upstream is unavailable, it serves the wake page at the requested URL with HTTP `503`. The page retries for a limited time and offers a manual retry. API, raw file, and Git routes keep their upstream responses.
+
+Run `bun run --cwd web/apps/wake test` to build the page and test the fallback against a local Caddy binary. Set `CADDY_BIN` if Caddy is outside `PATH`.
+
+[`@catena/ui`](web/packages/ui) exports the React components and Tailwind theme used by both web apps. The Astro build renders its shared components to static HTML and inlines the stylesheet so Caddy can serve the page without extra assets.
+
+Run `bun run build:frontend` from the repository root to build both web apps through Turborepo with local caching. Add `--filter=@catena/web` or `--filter=@catena/wake` to build a single app.
 
 For the best user experience, the frontend and backend should sit behind a reverse proxy like haproxy, traefik, or our choice: caddy. A Caddyfile is provided in the `deployments` directory for a reference configuration. This is how the official production instance allows user to browse the site at `oncatena.com` and to clone from `https://oncatena.com/author/repo` at the same time.
 
@@ -199,6 +205,7 @@ Caddy routes same-origin README image requests under `/raw/` directly to the Go 
 ### Railway
 
 The official Railway project is defined in [`.railway/railway.ts`](.railway/railway.ts).
+The wake-up page is available once Caddy itself is awake. Caddy’s Railway health check uses `/_catena/healthz`, which Caddy serves directly.
 It manages the backend, frontend, Caddy, Postgres, and their persistent volumes.
 Caddy serves `oncatena.com` and redirects `www.oncatena.com`. The backend also
 serves `api.oncatena.com`. Railway stores the Clerk variables referenced by

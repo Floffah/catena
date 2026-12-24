@@ -2,8 +2,8 @@
 
 import { useSearchParams } from "next/navigation";
 
-import { Button } from "@/components/ui/button";
 import { $api } from "@/lib/api";
+import { Button } from "@catena/ui/components/Button";
 
 export default function Page() {
     const params = useSearchParams();

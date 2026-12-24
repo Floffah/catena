@@ -5,11 +5,11 @@ import { ThemeProvider } from "next-themes";
 import { Geist, JetBrains_Mono } from "next/font/google";
 import { PropsWithChildren } from "react";
 
-import { Toaster } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import { cn } from "@/lib/utils";
 import AuthProvider from "@/providers/AuthProvider";
 import QueryClientProvider from "@/providers/QueryClientProvider";
+import { Toaster } from "@catena/ui/components/Toaster";
+import { TooltipProvider } from "@catena/ui/components/Tooltip";
+import { cn } from "@catena/ui/lib/cn";
 
 import "./globals.css";
 

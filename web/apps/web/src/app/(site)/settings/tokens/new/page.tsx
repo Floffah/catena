@@ -5,7 +5,9 @@ import Link from "next/link";
 import { useState } from "react";
 import { z } from "zod";
 
-import { Button } from "@/components/ui/button";
+import { useAppForm } from "@/hooks/useAppForm";
+import { $api } from "@/lib/api";
+import { Button } from "@catena/ui/components/Button";
 import {
     Dialog,
     DialogContent,
@@ -13,17 +15,15 @@ import {
     DialogFooter,
     DialogHeader,
     DialogTitle,
-} from "@/components/ui/dialog";
-import { Field, FieldError, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
+} from "@catena/ui/components/Dialog";
+import { Field, FieldError, FieldLabel } from "@catena/ui/components/Field";
+import { Input } from "@catena/ui/components/Input";
 import {
     InputGroup,
     InputGroupAddon,
     InputGroupButton,
     InputGroupInput,
-} from "@/components/ui/input-group";
-import { useAppForm } from "@/hooks/useAppForm";
-import { $api } from "@/lib/api";
+} from "@catena/ui/components/InputGroup";
 
 const formSchema = z.object({
     name: z.string().min(1, "Name is required"),

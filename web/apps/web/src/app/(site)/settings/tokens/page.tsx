@@ -4,10 +4,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import PersonalAccessTokenList from "@/components/blocks/PersonalAccessTokenList";
-import { Button } from "@/components/ui/button";
 import { $api } from "@/lib/api";
 import { queryClient } from "@/lib/queryClient";
 import { serverGetGitAccessTokens } from "@/lib/server/gitAccessTokens";
+import { Button } from "@catena/ui/components/Button";
 
 export default async function Page() {
     const tokens = await serverGetGitAccessTokens();

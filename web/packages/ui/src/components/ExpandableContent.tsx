@@ -3,8 +3,8 @@
 import { IconChevronDown, IconChevronUp } from "@tabler/icons-react";
 import { PropsWithChildren, useEffect, useRef, useState } from "react";
 
-import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { Button } from "@catena/ui/components/Button";
+import { cn } from "@catena/ui/lib/cn";
 
 interface ExpandableContentProps extends PropsWithChildren {
     collapsedHeight?: number;

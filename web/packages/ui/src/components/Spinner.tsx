@@ -1,6 +1,6 @@
 import { IconLoader } from "@tabler/icons-react";
 
-import { cn } from "@/lib/utils";
+import { cn } from "@catena/ui/lib/cn";
 
 function Spinner({ className, ...props }: React.ComponentProps<"svg">) {
     return (

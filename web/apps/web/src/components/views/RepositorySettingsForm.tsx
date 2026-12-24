@@ -3,11 +3,11 @@
 import { useRouter } from "next/navigation";
 import { z } from "zod";
 
-import { Button } from "@/components/ui/button";
-import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { useAppForm } from "@/hooks/useAppForm";
 import { $api } from "@/lib/api";
 import { SchemaRepository, SchemaRepositoryVisibility } from "@/types/api";
+import { Button } from "@catena/ui/components/Button";
+import { Field, FieldError, FieldLabel } from "@catena/ui/components/Field";
 
 const formSchema = z.object({
     description: z.string(),

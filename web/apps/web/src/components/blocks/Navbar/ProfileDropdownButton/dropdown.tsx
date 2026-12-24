@@ -5,6 +5,7 @@ import { IconLogout, IconUserEdit } from "@tabler/icons-react";
 import Link from "next/link";
 
 import UserAvatar from "@/components/UserAvatar";
+import { SchemaUser } from "@/types/api";
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -12,8 +13,7 @@ import {
     DropdownMenuItem,
     DropdownMenuSeparator,
     DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { SchemaUser } from "@/types/api";
+} from "@catena/ui/components/DropdownMenu";
 
 export default function ProfileDropdown({
     user: { name, avatarUrl },

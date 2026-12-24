@@ -3,7 +3,7 @@ import { auth } from "@clerk/nextjs/server";
 import { IconPlus } from "@tabler/icons-react";
 import Link from "next/link";
 
-import { Button } from "@/components/ui/button";
+import { Button } from "@catena/ui/components/Button";
 
 export default async function NewRepoButton() {
     const { isAuthenticated } = await auth();

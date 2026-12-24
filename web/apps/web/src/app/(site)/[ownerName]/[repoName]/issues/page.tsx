@@ -2,15 +2,15 @@ import { IconCircleDot, IconPlus } from "@tabler/icons-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { Button } from "@/components/ui/button";
+import { serverListRepositoryIssues } from "@/lib/server/repository";
+import { Button } from "@catena/ui/components/Button";
 import {
     Empty,
     EmptyDescription,
     EmptyHeader,
     EmptyMedia,
     EmptyTitle,
-} from "@/components/ui/empty";
-import { serverListRepositoryIssues } from "@/lib/server/repository";
+} from "@catena/ui/components/Empty";
 
 const statusLabel = (status: string) => status.replaceAll("_", " ");
 

@@ -4,8 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ComponentProps } from "react";
 
-import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { Button } from "@catena/ui/components/Button";
+import { cn } from "@catena/ui/lib/cn";
 
 export default function SettingsNavLinkButton({
     href,

@@ -9,7 +9,7 @@ import {
 } from "@tabler/icons-react";
 import { Select as SelectPrimitive } from "radix-ui";
 
-import { cn } from "@/lib/utils";
+import { cn } from "@catena/ui/lib/cn";
 
 function Select({
     ...props

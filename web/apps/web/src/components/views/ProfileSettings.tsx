@@ -4,12 +4,12 @@ import { IconExternalLink } from "@tabler/icons-react";
 import { z } from "zod";
 
 import UserProfileDialogButton from "@/components/UserProfileDialogButton";
-import { Button } from "@/components/ui/button";
-import { Field, FieldError, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
 import { useAppForm } from "@/hooks/useAppForm";
 import useUser from "@/hooks/useUser";
 import { $api } from "@/lib/api";
+import { Button } from "@catena/ui/components/Button";
+import { Field, FieldError, FieldLabel } from "@catena/ui/components/Field";
+import { Input } from "@catena/ui/components/Input";
 
 const formSchema = z.object({
     displayName: z.string().min(1, "Display name is required"),

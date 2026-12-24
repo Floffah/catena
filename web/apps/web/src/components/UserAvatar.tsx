@@ -1,9 +1,13 @@
 import { IconUser } from "@tabler/icons-react";
 import { ComponentProps } from "react";
 
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Spinner } from "@/components/ui/spinner";
 import { SchemaUser } from "@/types/api";
+import {
+    Avatar,
+    AvatarFallback,
+    AvatarImage,
+} from "@catena/ui/components/Avatar";
+import { Spinner } from "@catena/ui/components/Spinner";
 
 export default function UserAvatar({
     user: { name, avatarUrl },

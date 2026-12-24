@@ -63,7 +63,7 @@ dev-web:
 	bun run --cwd web/apps/web dev
 
 dev-db:
-	docker compose -f deployments/dev.docker-compose.yml up -d db
+	docker compose -f deployments/dev.docker-compose.yml up db
 
 [confirm]
 dev-reset-gitstore:

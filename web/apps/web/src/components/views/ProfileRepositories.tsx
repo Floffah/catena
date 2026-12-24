@@ -6,14 +6,14 @@ import {
 } from "@tabler/icons-react";
 import Link from "next/link";
 
+import { serverListFeaturedRepositoriesForUser } from "@/lib/server/users";
 import {
     Empty,
     EmptyDescription,
     EmptyHeader,
     EmptyMedia,
     EmptyTitle,
-} from "@/components/ui/empty";
-import { serverListFeaturedRepositoriesForUser } from "@/lib/server/users";
+} from "@catena/ui/components/Empty";
 
 export function ProfileRepositoriesSkeleton() {
     return (

@@ -99,6 +99,7 @@ export default defineRailway(() => {
             NEXT_PUBLIC_CLERK_DOMAIN: preserve(),
             NEXT_PUBLIC_CLERK_FRONTEND_API_URL: preserve(),
             NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: preserve(),
+            NEXT_TELEMETRY_DISABLED: "1",
         },
     });
 
@@ -110,11 +111,17 @@ export default defineRailway(() => {
             dockerfilePath: "deployments/proxy.Dockerfile",
             watchPatterns: [
                 ".dockerignore",
+                "bun.lock",
+                "package.json",
                 "deployments/Caddyfile",
                 "deployments/proxy*",
+                "web/apps/*/package.json",
+                "web/apps/wake/**",
+                "web/packages/*/package.json",
+                "web/packages/ui/src/**",
             ],
         },
-        healthcheck: "/",
+        healthcheck: "/_catena/healthz",
         deploy: {
             restartPolicyType: "ON_FAILURE",
             restartPolicyMaxRetries: 3,

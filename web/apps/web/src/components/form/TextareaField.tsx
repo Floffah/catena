@@ -3,9 +3,9 @@
 import { useStore } from "@tanstack/react-form";
 import { useId } from "react";
 
-import { Field, FieldError, FieldLabel } from "@/components/ui/field";
-import { Textarea } from "@/components/ui/textarea";
 import { useFieldContext } from "@/hooks/useAppForm";
+import { Field, FieldError, FieldLabel } from "@catena/ui/components/Field";
+import { Textarea } from "@catena/ui/components/Textarea";
 
 interface TextareaFieldProps {
     label: string;

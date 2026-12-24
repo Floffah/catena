@@ -10,9 +10,9 @@ import {
     DialogDescription,
     DialogHeader,
     DialogTitle,
-} from "@/components/ui/dialog";
-import { InputGroup, InputGroupAddon } from "@/components/ui/input-group";
-import { cn } from "@/lib/utils";
+} from "@catena/ui/components/Dialog";
+import { InputGroup, InputGroupAddon } from "@catena/ui/components/InputGroup";
+import { cn } from "@catena/ui/lib/cn";
 
 function Command({
     className,

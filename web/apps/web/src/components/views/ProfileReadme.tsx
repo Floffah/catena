@@ -1,10 +1,15 @@
 import ReadmeMarkdown from "@/components/ReadmeMarkdown";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
 import {
     serverGetRepository,
     serverGetRepositoryReadme,
 } from "@/lib/server/repository";
+import {
+    Card,
+    CardContent,
+    CardHeader,
+    CardTitle,
+} from "@catena/ui/components/Card";
+import { Skeleton } from "@catena/ui/components/Skeleton";
 
 export function ProfileReadmeSkeleton() {
     return (

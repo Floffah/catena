@@ -3,10 +3,10 @@
 import * as React from "react";
 import { type VariantProps, cva } from "class-variance-authority";
 
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { cn } from "@/lib/utils";
+import { Button } from "@catena/ui/components/Button";
+import { Input } from "@catena/ui/components/Input";
+import { Textarea } from "@catena/ui/components/Textarea";
+import { cn } from "@catena/ui/lib/cn";
 
 function InputGroup({ className, ...props }: React.ComponentProps<"div">) {
     return (

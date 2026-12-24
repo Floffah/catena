@@ -1,0 +1,13 @@
+@import "@catena/ui/globals.css";
+
+@source ".";
+
+:root {
+    --font-sans: ui-sans-serif, system-ui, sans-serif;
+    --font-mono: ui-monospace, monospace;
+    color-scheme: light;
+}
+
+:root.dark {
+    color-scheme: dark;
+}

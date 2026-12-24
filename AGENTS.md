@@ -49,6 +49,7 @@ read `justfile` or run `just` to see available commands. do not run dev commands
 ## Guidance
 
 - Keep generated files generated; edit OpenAPI specs, SQL queries, or migrations instead.
+- When naming JavaScript and TypeScript modules, match the primary export’s spelling and casing exactly, as in `Button.tsx`, `InputGroup.tsx`, and `useIsMobile.ts`. Follow framework filename conventions for routes and configuration.
 - Treat published migrations as immutable; add a new migration for production schema changes instead of editing migrations that have already shipped.
 - Prefer explicit SQL and small service boundaries.
 - Do not implement Git internals until the platform can create, clone, push, and view repos using the Git binary.

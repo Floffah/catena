@@ -4,14 +4,14 @@ import { IconSelector } from "@tabler/icons-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 
-import { Button } from "@/components/ui/button";
+import { Button } from "@catena/ui/components/Button";
 import {
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuGroup,
     DropdownMenuItem,
     DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+} from "@catena/ui/components/DropdownMenu";
 
 export default function RepositoryBranchSelectInner({
     ownerName,
