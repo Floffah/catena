@@ -1,4 +1,4 @@
-openapi: 3.0.3
+openapi: 3.1.2
 info:
   title: Catena Public API
   version: 1.0.0
@@ -41,7 +41,8 @@ paths:
                 properties:
                   status:
                     type: string
-                    example: "ok"
+                    examples:
+                      - "ok"
   "/v1/version":
     get:
       tags:
@@ -618,8 +619,7 @@ paths:
           content:
             application/octet-stream:
               schema:
-                type: string
-                format: binary
+                contentMediaType: application/octet-stream
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -883,10 +883,12 @@ components:
       properties:
         version:
           type: string
-          example: "0.0.1"
+          examples:
+            - "0.0.1"
         commit:
           type: string
-          example: d0beb8f5c55b36df7d674d55965a23b8d54ad69b
+          examples:
+            - d0beb8f5c55b36df7d674d55965a23b8d54ad69b
     CreateClerkSignInTokenResponse:
       type: object
       required:
@@ -901,18 +903,17 @@ components:
       properties:
         name:
           type: string
-          example: Local development laptop
+          examples:
+            - Local development laptop
         scopes:
           type: array
           items:
             type: string
-          example:
-            - repo:read
-            - repo:write
+          examples:
+            - [repo:read, repo:write]
         expiresAt:
-          type: string
+          type: [string, "null"]
           format: date-time
-          nullable: true
     CreateGitAccessTokenResponse:
       type: object
       required:
@@ -921,7 +922,8 @@ components:
       properties:
         token:
           type: string
-          example: ctn_pat_example
+          examples:
+            - ctn_pat_example
         accessToken:
           $ref: "#/components/schemas/GitAccessToken"
     CreateRepositoryRequest:
@@ -931,11 +933,12 @@ components:
       properties:
         name:
           type: string
-          example: catena
+          examples:
+            - catena
         description:
-          type: string
-          nullable: true
-          example: A Git hosting platform.
+          type: [string, "null"]
+          examples:
+            - A Git hosting platform.
         visibility:
           $ref: "#/components/schemas/RepositoryVisibility"
         defaultBranch:
@@ -1003,17 +1006,14 @@ components:
           items:
             type: string
         lastUsedAt:
-          type: string
+          type: [string, "null"]
           format: date-time
-          nullable: true
         expiresAt:
-          type: string
+          type: [string, "null"]
           format: date-time
-          nullable: true
         revokedAt:
-          type: string
+          type: [string, "null"]
           format: date-time
-          nullable: true
         createdAt:
           type: string
           format: date-time
@@ -1043,8 +1043,7 @@ components:
         name:
           type: string
         description:
-          type: string
-          nullable: true
+          type: [string, "null"]
         visibility:
           $ref: "#/components/schemas/RepositoryVisibility"
         defaultBranch:
@@ -1088,12 +1087,10 @@ components:
           minLength: 1
           pattern: '.*\S.*'
         body:
-          type: string
-          nullable: true
+          type: [string, "null"]
         authorId:
-          type: string
+          type: [string, "null"]
           format: uuid
-          nullable: true
           description: Null when the author account has been deleted.
         createdAt:
           type: string
@@ -1117,8 +1114,7 @@ components:
         title:
           type: string
         body:
-          type: string
-          nullable: true
+          type: [string, "null"]
     ListIssuesResponse:
       type: object
       required:
@@ -1174,14 +1170,15 @@ components:
         name:
           type: string
           description: Labels are stored in lowercase.
-          example: bug
+          examples:
+            - bug
         color:
           type: string
           description: Six-digit hexadecimal color prefixed with `#`.
-          example: "#d73a4a"
+          examples:
+            - "#d73a4a"
         description:
-          type: string
-          nullable: true
+          type: [string, "null"]
         createdAt:
           type: string
           format: date-time
@@ -1205,9 +1202,8 @@ components:
           type: string
           format: uuid
         actorId:
-          type: string
+          type: [string, "null"]
           format: uuid
-          nullable: true
           description: Null when the actor account has been deleted.
         payload:
           $ref: "#/components/schemas/RepositoryItemTimelinePayload"
@@ -1400,7 +1396,8 @@ components:
           format: int64
         encoding:
           type: string
-          example: utf-8
+          examples:
+            - utf-8
         content:
           type: string
     RepositoryFileMetadata:
@@ -1525,9 +1522,8 @@ components:
         oid:
           type: string
         size:
-          type: integer
+          type: [integer, "null"]
           format: int64
-          nullable: true
     User:
       type: object
       required:
@@ -1542,18 +1538,14 @@ components:
         name:
           type: string
         displayName:
-          type: string
-          nullable: true
+          type: [string, "null"]
         description:
-          type: string
-          nullable: true
+          type: [string, "null"]
         avatarUrl:
-          type: string
-          nullable: true
+          type: [string, "null"]
         email:
-          type: string
+          type: [string, "null"]
           format: email
-          nullable: true
         createdAt:
           type: string
           format: date-time

@@ -310,10 +310,10 @@ type CreateClerkSignInTokenResponse struct {
 type CreateGitAccessTokenRequest struct {
 	ExpiresAt *time.Time `json:"expiresAt"`
 
-	// Name Example: Local development laptop
+	// Name Examples: Local development laptop
 	Name string `json:"name"`
 
-	// Scopes Example: ["repo:read","repo:write"]
+	// Scopes Examples: ["repo:read","repo:write"]
 	Scopes *[]string `json:"scopes,omitempty"`
 }
 
@@ -321,7 +321,7 @@ type CreateGitAccessTokenRequest struct {
 type CreateGitAccessTokenResponse struct {
 	AccessToken GitAccessToken `json:"accessToken"`
 
-	// Token Example: ctn_pat_example
+	// Token Examples: ctn_pat_example
 	Token string `json:"token"`
 }
 
@@ -336,10 +336,10 @@ type CreateRepositoryRequest struct {
 	// DefaultBranch Defaults to `main` when omitted.
 	DefaultBranch *string `json:"defaultBranch,omitempty"`
 
-	// Description Example: A Git hosting platform.
+	// Description Examples: A Git hosting platform.
 	Description *string `json:"description"`
 
-	// Name Example: catena
+	// Name Examples: catena
 	Name       string                `json:"name"`
 	Visibility *RepositoryVisibility `json:"visibility,omitempty"`
 }
@@ -404,7 +404,7 @@ type IssueStatus string
 type Label struct {
 	// Color Six-digit hexadecimal color prefixed with `#`.
 	//
-	// Example: #d73a4a
+	// Examples: #d73a4a
 	Color       string             `json:"color"`
 	CreatedAt   time.Time          `json:"createdAt"`
 	Description *string            `json:"description"`
@@ -412,7 +412,7 @@ type Label struct {
 
 	// Name Labels are stored in lowercase.
 	//
-	// Example: bug
+	// Examples: bug
 	Name         string             `json:"name"`
 	RepositoryId openapi_types.UUID `json:"repositoryId"`
 	UpdatedAt    time.Time          `json:"updatedAt"`
@@ -587,7 +587,7 @@ type RepositoryReadme struct {
 	CommitOid string `json:"commitOid"`
 	Content   string `json:"content"`
 
-	// Encoding Example: utf-8
+	// Encoding Examples: utf-8
 	Encoding string `json:"encoding"`
 	Name     string `json:"name"`
 	Oid      string `json:"oid"`
@@ -668,10 +668,10 @@ type User struct {
 
 // Version defines model for Version.
 type Version struct {
-	// Commit Example: d0beb8f5c55b36df7d674d55965a23b8d54ad69b
+	// Commit Examples: d0beb8f5c55b36df7d674d55965a23b8d54ad69b
 	Commit string `json:"commit"`
 
-	// Version Example: 0.0.1
+	// Version Examples: 0.0.1
 	Version string `json:"version"`
 }
 
@@ -2220,7 +2220,7 @@ type HealthzResponseObject interface {
 }
 
 type Healthz200JSONResponse struct {
-	// Status Example: ok
+	// Status Examples: ok
 	Status *string `json:"status,omitempty"`
 }
 
