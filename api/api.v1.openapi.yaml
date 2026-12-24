@@ -577,8 +577,64 @@ paths:
       tags:
         - v1
       summary: Get Repository File
-      description: Retrieve a text file at a repository path. Public repositories can be retrieved without authentication.
+      description: Retrieve the original file bytes at a repository path. Public repositories can be retrieved without authentication.
       operationId: getRepositoryFile
+      security:
+        - { }
+        - bearerAuth: [ ]
+      parameters:
+        - name: owner
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: repository
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: ref
+          in: query
+          required: false
+          description: Branch, tag, or commit to read from. Defaults to the repository default branch.
+          schema:
+            type: string
+        - name: path
+          in: query
+          required: true
+          description: File path to read.
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+            X-Content-Type-Options:
+              schema:
+                type: string
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+  "/v1/repositories/{owner}/{repository}/file/metadata":
+    get:
+      tags:
+        - v1
+      summary: Get Repository File Metadata
+      description: Retrieve file metadata at a repository path. Public repositories can be retrieved without authentication.
+      operationId: getRepositoryFileMetadata
       security:
         - { }
         - bearerAuth: [ ]
@@ -611,7 +667,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/RepositoryFile"
+                $ref: "#/components/schemas/RepositoryFileMetadata"
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -692,7 +748,13 @@ paths:
         - name: path
           in: query
           required: true
-          description: Ambiguous path containing a ref followed by an optional repository path.
+          description: A ref followed by an optional repository path.
+          schema:
+            type: string
+        - name: ref
+          in: query
+          required: false
+          description: When set, resolve only this leading ref in the path instead of inferring the ref boundary.
           schema:
             type: string
       responses:
@@ -1341,7 +1403,7 @@ components:
           example: utf-8
         content:
           type: string
-    RepositoryFile:
+    RepositoryFileMetadata:
       type: object
       required:
         - ref
@@ -1350,8 +1412,6 @@ components:
         - name
         - oid
         - size
-        - encoding
-        - content
       properties:
         ref:
           type: string
@@ -1366,11 +1426,6 @@ components:
         size:
           type: integer
           format: int64
-        encoding:
-          type: string
-          example: utf-8
-        content:
-          type: string
     RepositoryLatestCommit:
       type: object
       required:

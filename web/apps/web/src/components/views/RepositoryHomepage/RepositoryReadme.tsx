@@ -28,7 +28,13 @@ export async function RepositoryReadme({
         <Card asChild>
             <article>
                 <CardContent>
-                    <ReadmeMarkdown content={readme.content} />
+                    <ReadmeMarkdown
+                        content={readme.content}
+                        ownerName={ownerName}
+                        repoName={repoName}
+                        gitRef={readme.ref}
+                        path={readme.path}
+                    />
                 </CardContent>
             </article>
         </Card>

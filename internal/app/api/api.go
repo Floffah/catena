@@ -35,6 +35,7 @@ type ServerDeps struct {
 	GitTokens             gitauth.TokenIssuer
 	GitCredentialVerifier gitauth.GitCredentialVerifier
 	CorsAllowedOrigins    []string
+	RawSessionAuth        gin.HandlerFunc
 }
 
 func NewServer(
@@ -42,6 +43,7 @@ func NewServer(
 	authService *auth.Service,
 	gitService gitstore.Store,
 	corsAllowedOrigins []string,
+	rawSessionOrigins []string,
 	port string,
 ) (*http.Server, error) {
 	gitAuthService := gitauth.NewService(conn)
@@ -52,6 +54,7 @@ func NewServer(
 		GitTokens:             gitAuthService,
 		GitCredentialVerifier: gitAuthService,
 		CorsAllowedOrigins:    corsAllowedOrigins,
+		RawSessionAuth:        authService.SessionCookieMiddleware(rawSessionOrigins),
 	})
 
 	s := &http.Server{
@@ -96,6 +99,11 @@ func NewRouter(deps ServerDeps) *gin.Engine {
 	})
 
 	RegisterHandlers(r, strictServer)
+	raw := r.Group("/raw")
+	if deps.RawSessionAuth != nil {
+		raw.Use(deps.RawSessionAuth)
+	}
+	raw.GET("/:owner/:repository/file", server.serveRawImage)
 	gitHandler := gitserver.NewHandler(deps.DB, deps.Git, deps.GitCredentialVerifier)
 	r.NoRoute(gitHandler.Handle)
 

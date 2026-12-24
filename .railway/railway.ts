@@ -66,6 +66,7 @@ export default defineRailway(() => {
             CLERK_PUBLISHABLE_KEY: preserve(),
             CLERK_SECRET_KEY: preserve(),
             CORS_ALLOWED_ORIGINS: `https://${domain}`,
+            RAW_SESSION_ALLOWED_ORIGINS: `https://${domain}`,
             DATABASE_URL: postgres.env.DATABASE_URL,
             TERN_MIGRATIONS: migrations,
         },

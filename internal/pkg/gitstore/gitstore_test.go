@@ -134,12 +134,14 @@ func TestStoreReadRepositoryContent(t *testing.T) {
 	assert.That(t, nestedReadme.Path == "docs/README")
 	assert.That(t, nestedReadme.Content == "Docs readme\n")
 
-	file, err := store.GetFile(ctx, repository, "", "/src/main.go")
+	file, err := store.GetFileMetadata(ctx, repository, "", "/src/main.go")
 	assert.Nil(t, err)
 	assert.That(t, file.Ref == "main")
 	assert.That(t, file.Name == "main.go")
 	assert.That(t, file.Path == "src/main.go")
-	assert.That(t, file.Content == "package main\n")
+	content, err := store.GetFile(ctx, repository, file.CommitOID, file.Path)
+	assert.Nil(t, err)
+	assert.That(t, string(content) == "package main\n")
 
 	tree, err := store.GetTree(ctx, repository, "", "/", false)
 	assert.Nil(t, err)
@@ -195,26 +197,35 @@ func TestStoreResolveGitPath(t *testing.T) {
 	ctx := context.Background()
 	store, repository := newPopulatedTestStore(t, gitBin)
 
-	resolved, err := store.ResolveGitPath(ctx, repository, "main")
+	resolved, err := store.ResolveGitPath(ctx, repository, "main", "")
 	assert.Nil(t, err)
 	assert.That(t, resolved.Ref == "main")
 	assert.That(t, resolved.Path == "")
 	assert.That(t, resolved.PathType == "root")
 
-	resolved, err = store.ResolveGitPath(ctx, repository, "feature/deep-path/docs/guide.md")
+	resolved, err = store.ResolveGitPath(ctx, repository, "feature/deep-path/docs/guide.md", "")
 	assert.Nil(t, err)
 	assert.That(t, resolved.Ref == "feature/deep-path")
 	assert.That(t, resolved.Path == "docs/guide.md")
 	assert.That(t, resolved.PathType == "blob")
 
-	resolved, err = store.ResolveGitPath(ctx, repository, "feature/deep-path/docs")
+	resolved, err = store.ResolveGitPath(ctx, repository, "feature/deep-path/docs", "")
 	assert.Nil(t, err)
 	assert.That(t, resolved.Ref == "feature/deep-path")
 	assert.That(t, resolved.Path == "docs")
 	assert.That(t, resolved.PathType == "tree")
 
-	_, err = store.ResolveGitPath(ctx, repository, "missing/path")
+	_, err = store.ResolveGitPath(ctx, repository, "missing/path", "")
 	assert.That(t, errors.Is(err, ErrRefNotFound))
+
+	runGit(t, store.GetRepoPath(repository), "tag", "feature/deep-path/docs", "main")
+	_, err = store.ResolveGitPath(ctx, repository, "feature/deep-path/docs/guide.md", "")
+	assert.That(t, errors.Is(err, ErrPathNotFound))
+
+	resolved, err = store.ResolveGitPath(ctx, repository, "feature/deep-path/docs/guide.md", "feature/deep-path")
+	assert.Nil(t, err)
+	assert.Equal(t, resolved.Ref, "feature/deep-path")
+	assert.Equal(t, resolved.Path, "docs/guide.md")
 }
 
 func TestStoreRefsAndBranchExists(t *testing.T) {

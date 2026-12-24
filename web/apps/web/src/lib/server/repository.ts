@@ -47,12 +47,33 @@ export const serverGetRepositoryReadme = cache(
     },
 );
 
-export const serverGetRepositoryFile = cache(
-    async (ownerName: string, repoName: string, ref = "main", path: string) => {
+export async function serverGetRepositoryFile(
+    ownerName: string,
+    repoName: string,
+    ref: string,
+    path: string,
+) {
+    const apiClient = await serverGetApiClient();
+    const { response } = await apiClient.GET(
+        "/v1/repositories/{owner}/{repository}/file",
+        {
+            params: {
+                path: { owner: ownerName, repository: repoName },
+                query: { path, ref },
+            },
+            parseAs: "stream",
+        },
+    );
+
+    return response.ok ? response : undefined;
+}
+
+export const serverGetRepositoryFileMetadata = cache(
+    async (ownerName: string, repoName: string, ref: string, path: string) => {
         const apiClient = await serverGetApiClient();
 
         const res = await apiClient.GET(
-            "/v1/repositories/{owner}/{repository}/file",
+            "/v1/repositories/{owner}/{repository}/file/metadata",
             {
                 params: {
                     path: {
@@ -127,7 +148,7 @@ export const serverGetRepositoryLatestCommit = cache(
 );
 
 export const serverResolveRepositoryGitPath = cache(
-    async (ownerName: string, repoName: string, path: string) => {
+    async (ownerName: string, repoName: string, path: string, ref?: string) => {
         const apiClient = await serverGetApiClient();
 
         const res = await apiClient.GET(
@@ -140,6 +161,7 @@ export const serverResolveRepositoryGitPath = cache(
                     },
                     query: {
                         path,
+                        ref,
                     },
                 },
             },

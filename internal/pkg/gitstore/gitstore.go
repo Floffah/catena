@@ -21,7 +21,7 @@ const maxFileBytes = 1024 * 1024
 const (
 	defaultTreeMaxEntries = 50000
 	defaultTreeMaxBytes   = 20 * 1024 * 1024
-	defaultTreeTimeout             = 10 * time.Second
+	defaultTreeTimeout    = 10 * time.Second
 )
 
 var (
@@ -48,14 +48,13 @@ type Readme struct {
 	Content   string
 }
 
-type File struct {
+type FileMetadata struct {
 	Ref       string
 	CommitOID string
 	Path      string
 	Name      string
 	OID       string
 	Size      int64
-	Content   string
 }
 
 type Tree struct {
@@ -224,55 +223,54 @@ func (s Store) GetReadme(ctx context.Context, dbRepo db.Repository, ref string, 
 	return Readme{}, ErrReadmeNotFound
 }
 
-func (s Store) GetFile(ctx context.Context, dbRepo db.Repository, ref string, filePath string) (File, error) {
+func (s Store) GetFile(ctx context.Context, dbRepo db.Repository, ref string, filePath string) ([]byte, error) {
+	file, err := s.GetFileMetadata(ctx, dbRepo, ref, filePath)
+	if err != nil {
+		return nil, err
+	}
+	if file.Size > maxFileBytes {
+		return nil, ErrFileTooLarge
+	}
+
+	return s.git.CatFileBlob(ctx, s.GetRepoPath(dbRepo), file.OID)
+}
+
+func (s Store) GetFileMetadata(ctx context.Context, dbRepo db.Repository, ref string, filePath string) (FileMetadata, error) {
 	if ref == "" {
 		ref = dbRepo.DefaultBranch
 	}
 	if !isSafeRef(ref) {
-		return File{}, ErrInvalidRef
+		return FileMetadata{}, ErrInvalidRef
 	}
 
 	filePath, err := normalizeGitDirectory(filePath)
 	if err != nil {
-		return File{}, err
+		return FileMetadata{}, err
 	}
 	if filePath == "" {
-		return File{}, ErrInvalidPath
+		return FileMetadata{}, ErrInvalidPath
 	}
 
 	repoPath := s.GetRepoPath(dbRepo)
 	commitOID, err := s.git.ResolveCommit(ctx, repoPath, ref)
 	if err != nil {
-		return File{}, ErrFileNotFound
+		return FileMetadata{}, ErrFileNotFound
 	}
 
 	entry, err := s.git.LsTreePath(ctx, repoPath, commitOID, filePath)
 	if err != nil {
-		return File{}, err
+		return FileMetadata{}, err
 	}
-	if entry == nil || entry.Type != "blob" {
-		return File{}, ErrFileNotFound
+	if entry == nil || entry.Type != "blob" || entry.Size == nil {
+		return FileMetadata{}, ErrFileNotFound
 	}
-	if entry.Size == nil {
-		return File{}, ErrFileNotFound
-	}
-	if *entry.Size > maxFileBytes {
-		return File{}, ErrFileTooLarge
-	}
-
-	content, err := s.git.CatFileBlob(ctx, repoPath, entry.OID)
-	if err != nil {
-		return File{}, err
-	}
-
-	return File{
+	return FileMetadata{
 		Ref:       ref,
 		CommitOID: commitOID,
 		Path:      filePath,
 		Name:      pathpkg.Base(filePath),
 		OID:       entry.OID,
 		Size:      *entry.Size,
-		Content:   string(content),
 	}, nil
 }
 
@@ -384,7 +382,7 @@ func (s Store) GetLatestCommit(ctx context.Context, dbRepo db.Repository, ref st
 	}, nil
 }
 
-func (s Store) ResolveGitPath(ctx context.Context, dbRepo db.Repository, rawPath string) (ResolvedGitPath, error) {
+func (s Store) ResolveGitPath(ctx context.Context, dbRepo db.Repository, rawPath string, explicitRef string) (ResolvedGitPath, error) {
 	rawPath = strings.TrimSpace(rawPath)
 	if rawPath == "" {
 		return ResolvedGitPath{}, ErrInvalidPath
@@ -416,6 +414,9 @@ func (s Store) ResolveGitPath(ctx context.Context, dbRepo db.Repository, rawPath
 	segments := strings.Split(normalizedPath, "/")
 	for length := len(segments); length > 0; length-- {
 		ref := pathpkg.Join(segments[:length]...)
+		if explicitRef != "" && ref != explicitRef {
+			continue
+		}
 		if _, ok := refSet[ref]; !ok {
 			continue
 		}

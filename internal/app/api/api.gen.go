@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"time"
 
@@ -437,11 +438,9 @@ type Repository struct {
 	Visibility    RepositoryVisibility `json:"visibility"`
 }
 
-// RepositoryFile defines model for RepositoryFile.
-type RepositoryFile struct {
+// RepositoryFileMetadata defines model for RepositoryFileMetadata.
+type RepositoryFileMetadata struct {
 	CommitOid string `json:"commitOid"`
-	Content   string `json:"content"`
-	Encoding  string `json:"encoding"`
 	Name      string `json:"name"`
 	Oid       string `json:"oid"`
 	Path      string `json:"path"`
@@ -690,10 +689,22 @@ type GetRepositoryFileParams struct {
 	Path string `form:"path" json:"path"`
 }
 
+// GetRepositoryFileMetadataParams defines parameters for GetRepositoryFileMetadata.
+type GetRepositoryFileMetadataParams struct {
+	// Ref Branch, tag, or commit to read from. Defaults to the repository default branch.
+	Ref *string `form:"ref,omitempty" json:"ref,omitempty"`
+
+	// Path File path to read.
+	Path string `form:"path" json:"path"`
+}
+
 // ResolveRepositoryGitPathParams defines parameters for ResolveRepositoryGitPath.
 type ResolveRepositoryGitPathParams struct {
-	// Path Ambiguous path containing a ref followed by an optional repository path.
+	// Path A ref followed by an optional repository path.
 	Path string `form:"path" json:"path"`
+
+	// Ref When set, resolve only this leading ref in the path instead of inferring the ref boundary.
+	Ref *string `form:"ref,omitempty" json:"ref,omitempty"`
 }
 
 // ListRepositoryIssuesParams defines parameters for ListRepositoryIssues.
@@ -1006,6 +1017,9 @@ type ServerInterface interface {
 	// Get Repository File
 	// (GET /v1/repositories/{owner}/{repository}/file)
 	GetRepositoryFile(c *gin.Context, owner string, repository string, params GetRepositoryFileParams)
+	// Get Repository File Metadata
+	// (GET /v1/repositories/{owner}/{repository}/file/metadata)
+	GetRepositoryFileMetadata(c *gin.Context, owner string, repository string, params GetRepositoryFileMetadataParams)
 	// Resolve Repository Git Path
 	// (GET /v1/repositories/{owner}/{repository}/git-path/resolve)
 	ResolveRepositoryGitPath(c *gin.Context, owner string, repository string, params ResolveRepositoryGitPathParams)
@@ -1289,6 +1303,67 @@ func (siw *ServerInterfaceWrapper) GetRepositoryFile(c *gin.Context) {
 	siw.Handler.GetRepositoryFile(c, owner, repository, params)
 }
 
+// GetRepositoryFileMetadata operation middleware
+func (siw *ServerInterfaceWrapper) GetRepositoryFileMetadata(c *gin.Context) {
+
+	var err error
+
+	// ------------- Path parameter "owner" -------------
+	var owner string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "owner", c.Param("owner"), &owner, runtime.BindStyledParameterOptions{Explode: false, Required: true, Type: "string", Format: ""})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter owner: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Path parameter "repository" -------------
+	var repository string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "repository", c.Param("repository"), &repository, runtime.BindStyledParameterOptions{Explode: false, Required: true, Type: "string", Format: ""})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter repository: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	c.Set(BearerAuthScopes, []string{})
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetRepositoryFileMetadataParams
+
+	// ------------- Optional query parameter "ref" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "ref", c.Request.URL.Query(), &params.Ref, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter ref: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Required query parameter "path" -------------
+
+	if paramValue := c.Query("path"); paramValue != "" {
+
+	} else {
+		siw.ErrorHandler(c, fmt.Errorf("Query argument path is required, but not found"), http.StatusBadRequest)
+		return
+	}
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "path", c.Request.URL.Query(), &params.Path, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter path: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.GetRepositoryFileMetadata(c, owner, repository, params)
+}
+
 // ResolveRepositoryGitPath operation middleware
 func (siw *ServerInterfaceWrapper) ResolveRepositoryGitPath(c *gin.Context) {
 
@@ -1329,6 +1404,14 @@ func (siw *ServerInterfaceWrapper) ResolveRepositoryGitPath(c *gin.Context) {
 	err = runtime.BindQueryParameterWithOptions("form", true, true, "path", c.Request.URL.Query(), &params.Path, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
 	if err != nil {
 		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter path: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Optional query parameter "ref" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "ref", c.Request.URL.Query(), &params.Ref, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter ref: %w", err), http.StatusBadRequest)
 		return
 	}
 
@@ -1865,6 +1948,7 @@ func RegisterHandlersWithOptions(router gin.IRouter, si ServerInterface, options
 	router.GET(options.BaseURL+"/v1/repositories/:owner/:repository", wrapper.GetRepositoryByOwnerAndName)
 	router.PATCH(options.BaseURL+"/v1/repositories/:owner/:repository", wrapper.UpdateRepository)
 	router.GET(options.BaseURL+"/v1/repositories/:owner/:repository/file", wrapper.GetRepositoryFile)
+	router.GET(options.BaseURL+"/v1/repositories/:owner/:repository/file/metadata", wrapper.GetRepositoryFileMetadata)
 	router.GET(options.BaseURL+"/v1/repositories/:owner/:repository/git-path/resolve", wrapper.ResolveRepositoryGitPath)
 	router.GET(options.BaseURL+"/v1/repositories/:owner/:repository/issues", wrapper.ListRepositoryIssues)
 	router.POST(options.BaseURL+"/v1/repositories/:owner/:repository/issues", wrapper.CreateRepositoryIssue)
@@ -2254,13 +2338,31 @@ type GetRepositoryFileResponseObject interface {
 	VisitGetRepositoryFileResponse(w http.ResponseWriter) error
 }
 
-type GetRepositoryFile200JSONResponse RepositoryFile
+type GetRepositoryFile200ResponseHeaders struct {
+	CacheControl        string
+	XContentTypeOptions string
+}
 
-func (response GetRepositoryFile200JSONResponse) VisitGetRepositoryFileResponse(w http.ResponseWriter) error {
-	w.Header().Set("Content-Type", "application/json")
+type GetRepositoryFile200ApplicationoctetStreamResponse struct {
+	Body          io.Reader
+	Headers       GetRepositoryFile200ResponseHeaders
+	ContentLength int64
+}
+
+func (response GetRepositoryFile200ApplicationoctetStreamResponse) VisitGetRepositoryFileResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/octet-stream")
+	if response.ContentLength != 0 {
+		w.Header().Set("Content-Length", fmt.Sprint(response.ContentLength))
+	}
+	w.Header().Set("Cache-Control", fmt.Sprint(response.Headers.CacheControl))
+	w.Header().Set("X-Content-Type-Options", fmt.Sprint(response.Headers.XContentTypeOptions))
 	w.WriteHeader(200)
 
-	return json.NewEncoder(w).Encode(response)
+	if closer, ok := response.Body.(io.ReadCloser); ok {
+		defer closer.Close()
+	}
+	_, err := io.Copy(w, response.Body)
+	return err
 }
 
 type GetRepositoryFile400JSONResponse struct{ BadRequestJSONResponse }
@@ -2295,6 +2397,63 @@ type GetRepositoryFile500JSONResponse struct {
 }
 
 func (response GetRepositoryFile500JSONResponse) VisitGetRepositoryFileResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(500)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetRepositoryFileMetadataRequestObject struct {
+	Owner      string `json:"owner"`
+	Repository string `json:"repository"`
+	Params     GetRepositoryFileMetadataParams
+}
+
+type GetRepositoryFileMetadataResponseObject interface {
+	VisitGetRepositoryFileMetadataResponse(w http.ResponseWriter) error
+}
+
+type GetRepositoryFileMetadata200JSONResponse RepositoryFileMetadata
+
+func (response GetRepositoryFileMetadata200JSONResponse) VisitGetRepositoryFileMetadataResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetRepositoryFileMetadata400JSONResponse struct{ BadRequestJSONResponse }
+
+func (response GetRepositoryFileMetadata400JSONResponse) VisitGetRepositoryFileMetadataResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetRepositoryFileMetadata401JSONResponse struct{ UnauthorizedJSONResponse }
+
+func (response GetRepositoryFileMetadata401JSONResponse) VisitGetRepositoryFileMetadataResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetRepositoryFileMetadata404JSONResponse struct{ NotFoundJSONResponse }
+
+func (response GetRepositoryFileMetadata404JSONResponse) VisitGetRepositoryFileMetadataResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(404)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
+type GetRepositoryFileMetadata500JSONResponse struct {
+	InternalServerErrorJSONResponse
+}
+
+func (response GetRepositoryFileMetadata500JSONResponse) VisitGetRepositoryFileMetadataResponse(w http.ResponseWriter) error {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(500)
 
@@ -3032,6 +3191,9 @@ type StrictServerInterface interface {
 	// Get Repository File
 	// (GET /v1/repositories/{owner}/{repository}/file)
 	GetRepositoryFile(ctx context.Context, request GetRepositoryFileRequestObject) (GetRepositoryFileResponseObject, error)
+	// Get Repository File Metadata
+	// (GET /v1/repositories/{owner}/{repository}/file/metadata)
+	GetRepositoryFileMetadata(ctx context.Context, request GetRepositoryFileMetadataRequestObject) (GetRepositoryFileMetadataResponseObject, error)
 	// Resolve Repository Git Path
 	// (GET /v1/repositories/{owner}/{repository}/git-path/resolve)
 	ResolveRepositoryGitPath(ctx context.Context, request ResolveRepositoryGitPathRequestObject) (ResolveRepositoryGitPathResponseObject, error)
@@ -3342,6 +3504,35 @@ func (sh *strictHandler) GetRepositoryFile(ctx *gin.Context, owner string, repos
 		ctx.Status(http.StatusInternalServerError)
 	} else if validResponse, ok := response.(GetRepositoryFileResponseObject); ok {
 		if err := validResponse.VisitGetRepositoryFileResponse(ctx.Writer); err != nil {
+			ctx.Error(err)
+		}
+	} else if response != nil {
+		ctx.Error(fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetRepositoryFileMetadata operation middleware
+func (sh *strictHandler) GetRepositoryFileMetadata(ctx *gin.Context, owner string, repository string, params GetRepositoryFileMetadataParams) {
+	var request GetRepositoryFileMetadataRequestObject
+
+	request.Owner = owner
+	request.Repository = repository
+	request.Params = params
+
+	handler := func(ctx *gin.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetRepositoryFileMetadata(ctx, request.(GetRepositoryFileMetadataRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetRepositoryFileMetadata")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		ctx.Error(err)
+		ctx.Status(http.StatusInternalServerError)
+	} else if validResponse, ok := response.(GetRepositoryFileMetadataResponseObject); ok {
+		if err := validResponse.VisitGetRepositoryFileMetadataResponse(ctx.Writer); err != nil {
 			ctx.Error(err)
 		}
 	} else if response != nil {

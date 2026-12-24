@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"slices"
 	"strings"
 
 	"github.com/clerk/clerk-sdk-go/v2"
@@ -181,6 +182,45 @@ func (s *Service) Middleware() gin.HandlerFunc {
 		if !nextCalled {
 			c.Abort()
 		}
+	}
+}
+
+func (s *Service) SessionCookieMiddleware(allowedOrigins []string) gin.HandlerFunc {
+	type sessionStatus struct {
+		Status string `json:"sts"`
+	}
+
+	verify := clerkhttp.WithHeaderAuthorization(
+		clerkhttp.JWKSClient(s.ClerkJwks),
+		clerkhttp.CustomClaimsConstructor(func(context.Context) any { return &sessionStatus{} }),
+		clerkhttp.AuthorizationJWTExtractor(func(r *http.Request) string {
+			cookie, err := r.Cookie("__session")
+			if err != nil {
+				return ""
+			}
+			return cookie.Value
+		}),
+		clerkhttp.AuthorizedParty(func(origin string) bool {
+			return origin != "" && slices.Contains(allowedOrigins, origin)
+		}),
+		// Expired or invalid cookies leave the request anonymous.
+		clerkhttp.AuthorizationFailureHandler(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {})),
+	)
+
+	return func(c *gin.Context) {
+		if _, authenticated := c.Get(AuthContextKey); !authenticated && len(allowedOrigins) > 0 {
+			verify(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
+				claims, ok := clerk.SessionClaimsFromContext(r.Context())
+				if !ok {
+					return
+				}
+				status, ok := claims.Custom.(*sessionStatus)
+				if ok && status.Status != "pending" && claims.Subject != "" && claims.SessionID != "" {
+					c.Set(AuthContextKey, &Auth{ClerkUserID: claims.Subject})
+				}
+			})).ServeHTTP(c.Writer, c.Request)
+		}
+		c.Next()
 	}
 }
 
