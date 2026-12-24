@@ -2,13 +2,17 @@ package api
 
 import (
 	"errors"
+	"log"
 	"net/http"
 	"path"
+	"strconv"
 	"strings"
 
 	"github.com/floffah/catena/internal/pkg/gitstore"
 	"github.com/gin-gonic/gin"
 )
+
+const maxRawImageMiB = 5
 
 var rawImageTypes = map[string]string{
 	".avif": "image/avif",
@@ -45,14 +49,34 @@ func (s *Server) serveRawImage(c *gin.Context) {
 		return
 	}
 
-	content, err := s.git.GetFile(c, repository, strings.TrimSpace(c.Query("ref")), filePath)
-	switch {
-	case err == nil:
-		c.Data(http.StatusOK, contentType, content)
-	case errors.Is(err, gitstore.ErrFileNotFound), errors.Is(err, gitstore.ErrFileTooLarge),
-		errors.Is(err, gitstore.ErrInvalidPath), errors.Is(err, gitstore.ErrInvalidRef):
-		c.Status(http.StatusNotFound)
-	default:
-		c.Status(http.StatusInternalServerError)
+	ctx := c.Request.Context()
+	file, err := s.git.GetFileMetadata(ctx, repository, strings.TrimSpace(c.Query("ref")), filePath)
+	if err != nil {
+		switch {
+		case errors.Is(err, gitstore.ErrFileNotFound),
+			errors.Is(err, gitstore.ErrInvalidPath), errors.Is(err, gitstore.ErrInvalidRef):
+			c.Status(http.StatusNotFound)
+		default:
+			c.Status(http.StatusInternalServerError)
+		}
+		return
+	}
+	if file.Size > maxRawImageMiB*1024*1024 {
+		c.String(http.StatusForbidden, "File exceeds the %d MiB raw image limit.", maxRawImageMiB)
+		return
+	}
+
+	c.Header("Content-Type", contentType)
+	c.Header("Content-Length", strconv.FormatInt(file.Size, 10))
+	if err := s.git.StreamFile(ctx, repository, file, c.Writer); err != nil {
+		if !c.Writer.Written() {
+			c.Header("Content-Type", "")
+			c.Header("Content-Length", "")
+			_ = c.Error(err)
+			c.Status(http.StatusInternalServerError)
+		} else if ctx.Err() == nil {
+			// The declared length lets clients detect a truncated image.
+			log.Printf("raw image stream failed for blob %s: %v", file.OID, err)
+		}
 	}
 }

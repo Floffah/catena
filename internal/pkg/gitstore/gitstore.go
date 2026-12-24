@@ -3,6 +3,7 @@ package gitstore
 import (
 	"context"
 	"errors"
+	"io"
 	"os"
 	pathpkg "path"
 	"path/filepath"
@@ -233,6 +234,10 @@ func (s Store) GetFile(ctx context.Context, dbRepo db.Repository, ref string, fi
 	}
 
 	return s.git.CatFileBlob(ctx, s.GetRepoPath(dbRepo), file.OID)
+}
+
+func (s Store) StreamFile(ctx context.Context, dbRepo db.Repository, file FileMetadata, dst io.Writer) error {
+	return s.git.StreamBlob(ctx, s.GetRepoPath(dbRepo), file.OID, dst)
 }
 
 func (s Store) GetFileMetadata(ctx context.Context, dbRepo db.Repository, ref string, filePath string) (FileMetadata, error) {

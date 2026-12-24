@@ -9,6 +9,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -36,8 +37,13 @@ func TestRawRepositoryImage(t *testing.T) {
 	assert.Nil(t, store.CreateRepo(repository))
 	worktree := populateRepositoryTree(t, store.GetRepoPath(repository))
 	image := []byte{0x89, 'P', 'N', 'G', 0x00, 0xff}
+	largeImage := bytes.Repeat([]byte{0xff}, 5*1024*1024+1)
+	copy(largeImage, image)
+	limitImage := largeImage[:len(largeImage)-1]
 	assert.Nil(t, os.WriteFile(filepath.Join(worktree, "logo.png"), image, 0600))
-	runRepositoryTestGit(t, worktree, "add", "logo.png")
+	assert.Nil(t, os.WriteFile(filepath.Join(worktree, "limit.png"), limitImage, 0600))
+	assert.Nil(t, os.WriteFile(filepath.Join(worktree, "large.png"), largeImage, 0600))
+	runRepositoryTestGit(t, worktree, "add", "logo.png", "limit.png", "large.png")
 	runRepositoryTestGit(t, worktree, "commit", "-m", "Add image")
 	runRepositoryTestGit(t, worktree, "push", "origin", "main")
 
@@ -68,16 +74,23 @@ func TestRawRepositoryImage(t *testing.T) {
 	}
 
 	const rawURL = "/raw/floffah/catena/file?path=logo.png"
+	const oversizedURL = "/raw/floffah/catena/file?path=large.png"
 	for _, tt := range []struct {
 		name, url, authorizedParty string
 		private                    bool
 		want                       int
+		content                    []byte
 	}{
-		{name: "public image", url: rawURL, want: http.StatusOK},
+		{name: "public image", url: rawURL, want: http.StatusOK, content: image},
+		{name: "image at the raw limit", url: "/raw/floffah/catena/file?path=limit.png", want: http.StatusOK, content: limitImage},
+		{name: "oversized public image", url: oversizedURL, want: http.StatusForbidden},
+		{name: "oversized private image without cookie", url: oversizedURL, private: true, want: http.StatusNotFound},
+		{name: "missing image", url: "/raw/floffah/catena/file?path=missing.png", want: http.StatusNotFound},
 		{name: "private image without cookie", url: rawURL, private: true, want: http.StatusNotFound},
-		{name: "private image with cookie", url: rawURL, private: true, authorizedParty: origin, want: http.StatusOK},
+		{name: "private image with cookie", url: rawURL, private: true, authorizedParty: origin, want: http.StatusOK, content: image},
 		{name: "private image with untrusted origin", url: rawURL, private: true, authorizedParty: "https://other.oncatena.com", want: http.StatusNotFound},
 		{name: "product API still requires bearer auth", url: "/v1/repositories/floffah/catena/file?path=logo.png", private: true, authorizedParty: origin, want: http.StatusUnauthorized},
+		{name: "product API retains the smaller size limit", url: "/v1/repositories/floffah/catena/file?path=limit.png", want: http.StatusBadRequest},
 		{name: "non-image path", url: "/raw/floffah/catena/file?path=README.md", want: http.StatusNotFound},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
@@ -105,8 +118,13 @@ func TestRawRepositoryImage(t *testing.T) {
 
 			assert.Equal(t, response.Code, tt.want)
 			assert.Nil(t, mock.ExpectationsWereMet())
+			if tt.want == http.StatusForbidden {
+				assert.Equal(t, response.Body.String(), "File exceeds the 5 MiB raw image limit.")
+				assert.Equal(t, response.Header().Get("Content-Type"), "text/plain; charset=utf-8")
+			}
 			if tt.want == http.StatusOK {
-				assert.That(t, bytes.Equal(response.Body.Bytes(), image))
+				assert.That(t, bytes.Equal(response.Body.Bytes(), tt.content))
+				assert.Equal(t, response.Header().Get("Content-Length"), strconv.Itoa(len(tt.content)))
 				assert.Equal(t, response.Header().Get("Content-Type"), "image/png")
 				assert.Equal(t, response.Header().Get("Cache-Control"), "private, no-store")
 				assert.That(t, strings.HasPrefix(response.Header().Get("Content-Security-Policy"), "sandbox"))

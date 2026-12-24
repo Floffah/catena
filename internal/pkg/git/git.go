@@ -246,6 +246,12 @@ func (g Git) CatFileBlob(ctx context.Context, repoPath string, oid string) ([]by
 	return cmd.Output()
 }
 
+func (g Git) StreamBlob(ctx context.Context, repoPath string, oid string, dst io.Writer) error {
+	cmd := exec.CommandContext(ctx, g.BinaryPath, "-C", repoPath, "cat-file", "blob", oid)
+	cmd.Stdout = dst
+	return cmd.Run()
+}
+
 func (g Git) LogLatest(ctx context.Context, repoPath string, ref string, filePath string) (*CommitSummary, error) {
 	format := "%H%x00%h%x00%s%x00%B%x00%an%x00%ae%x00%aI%x00%cn%x00%ce%x00%cI"
 	args := []string{"-C", repoPath, "log", "-1", "--format=" + format, ref, "--"}

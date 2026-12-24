@@ -199,6 +199,7 @@ For deploying all of the above we provide a `frontend`, `api`, and `proxy` Docke
 These containers don't rely on any more information than is in the example .env files, except for the variables used in the Caddyfile.
 
 Caddy routes same-origin repository Markdown image requests under `/raw/` directly to the Go backend. Set `RAW_SESSION_ALLOWED_ORIGINS` on the backend to the trusted web origin or comma-separated origins that issue Clerk browser sessions, such as `https://oncatena.com`. This lets private repository images use the browser session cookie.
+The raw image endpoint streams images up to 5 MiB from Git and returns `403 Forbidden` for larger images after checking repository access.
 
 ### Railway
 
