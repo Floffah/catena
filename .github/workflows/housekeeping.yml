@@ -40,7 +40,7 @@ jobs:
           version: v2.12
       - name: Save ESLint report
         run: bun run lint:report
-        working-directory: ./web
+        working-directory: ./web/apps/web
         continue-on-error: true
       - name: Annotate ESLint results
         uses: ataylorme/eslint-annotate-action@v4
@@ -48,7 +48,7 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           neutral-on-warning: true
           only-pr-files: true
-          report-json: ./web/eslint_report.json
+          report-json: ./web/apps/web/eslint_report.json
         continue-on-error: true
       - run: go test --json ./... > test.json
       - name: Annotate tests
@@ -57,4 +57,4 @@ jobs:
         with:
           test-results: test.json
           package-name: github.com/floffah/catena
-      - run: bun run --cwd web test
+      - run: bun run --cwd web/apps/web test

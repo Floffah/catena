@@ -9,7 +9,7 @@ module.exports = {
     endOfLine: "lf",
     embeddedLanguageFormatting: "auto",
 
-    tailwindStylesheet: "./web/src/app/globals.css",
+    tailwindStylesheet: "./web/apps/web/src/app/globals.css",
     tailwindFunctions: ["clsx", "cn", "cva"],
 
     importOrder: ["<THIRD_PARTY_MODULES>", "@/(.*)$", "\\./(.*)$"],

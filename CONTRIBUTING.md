@@ -8,7 +8,7 @@ You can do the following to get a development instance running:
 - Install (Go)[https://go.dev/dl/], [Bun 1.4.5](https://bun.com/docs/installation), and [Just](https://github.com/casey/just)
 - Start a postgres instance (e.g. with `docker compose -f deployments/dev.docker-compose.yml up -d db`)
 - Create a [Clerk](https://clerk.com) account and create a new applicatipn
-- Set up .env and web/.env (templates are provided) with all credentials and configuration values from the above
+- Set up `.env` and `web/apps/web/.env.local` using the corresponding `.env.example` files.
 - Run `just dev` to start both the backend (restarts on change) and next app (hot reloads on change)
 
 ## Contributing Code

@@ -1,5 +1,5 @@
 {
-    "name": "web",
+    "name": "@catena/web",
     "version": "0.1.0",
     "private": true,
     "scripts": {
@@ -9,7 +9,7 @@
         "test": "bun test --preload ./src/test/setup.ts",
         "lint": "eslint src",
         "lint:report": "eslint --output-file eslint_report.json --format json src",
-        "generate": "bunx openapi-typescript ../api/api.v1.openapi.yaml --output types/api.d.ts --root-types --properties-required-by-default=false --default-non-nullable=false && eslint --fix types/api.d.ts",
+        "generate": "bunx openapi-typescript ../../../api/api.v1.openapi.yaml --output types/api.d.ts --root-types --properties-required-by-default=false --default-non-nullable=false && eslint --fix types/api.d.ts",
         "format": "prettier --write src"
     },
     "dependencies": {

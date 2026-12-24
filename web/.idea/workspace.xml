@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="ed50e72e-827a-48c5-ac47-33d25c1da93b" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/../.codegraph/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/../.codegraph/.gitignore" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../api/api.v1.openapi.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/../api/api.v1.openapi.yaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../internal/app/api/api.gen.go" beforeDir="false" afterPath="$PROJECT_DIR$/../internal/app/api/api.gen.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../internal/app/api/repositories.go" beforeDir="false" afterPath="$PROJECT_DIR$/../internal/app/api/repositories.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../internal/app/api/repositories_test.go" beforeDir="false" afterPath="$PROJECT_DIR$/../internal/app/api/repositories_test.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../internal/pkg/git/git.go" beforeDir="false" afterPath="$PROJECT_DIR$/../internal/pkg/git/git.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../internal/pkg/gitstore/gitstore.go" beforeDir="false" afterPath="$PROJECT_DIR$/../internal/pkg/gitstore/gitstore.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../internal/pkg/gitstore/gitstore_test.go" beforeDir="false" afterPath="$PROJECT_DIR$/../internal/pkg/gitstore/gitstore_test.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/types/api.d.ts" beforeDir="false" afterPath="$PROJECT_DIR$/types/api.d.ts" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="CopilotPersistence">
+    <persistenceIdMap>
+      <entry key="_/Users/ramsay/Documents/Projects/fullstack/catena/web" value="3FJuUFBIPCYvxE0QZ9FsCWijciA" />
+    </persistenceIdMap>
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$/.." />
+  </component>
+  <component name="GitHubPullRequestSearchHistory">{
+  &quot;lastFilter&quot;: {
+    &quot;state&quot;: &quot;OPEN&quot;,
+    &quot;assignee&quot;: &quot;Floffah&quot;
+  }
+}</component>
+  <component name="GithubPullRequestsUISettings">{
+  &quot;selectedUrlAndAccountId&quot;: {
+    &quot;url&quot;: &quot;https://github.com/Floffah/catena.git&quot;,
+    &quot;accountId&quot;: &quot;92f98dd5-f587-4b1a-87c5-b556be8a458f&quot;
+  }
+}</component>
+  <component name="ProjectColorInfo">{
+  &quot;customColor&quot;: &quot;&quot;,
+  &quot;associatedIndex&quot;: 0
+}</component>
+  <component name="ProjectId" id="3FJuUFBIPCYvxE0QZ9FsCWijciA" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
+    "codeWithMe.voiceChat.enabledByDefault": "false",
+    "copilot.chat.legacySessionMetadata.migrated": "true",
+    "git-widget-placeholder": "main",
+    "js.debugger.nextJs.config.created.client": "true",
+    "js.debugger.nextJs.config.created.server": "true",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "settings.editor.selected.configurable": "settings.sync",
+    "ts.external.directory.path": "/Users/ramsay/Applications/WebStorm.app/Contents/plugins/javascript-plugin/jsLanguageServicesImpl/external"
+  }
+}]]></component>
+  <component name="RunManager" selected="npm.Next.js: server-side">
+    <configuration name="Next.js: debug client-side" type="JavascriptDebugType" uri="http://localhost:3000/">
+      <method v="2" />
+    </configuration>
+    <configuration name="Next.js: server-side" type="js.build_tools.npm">
+      <package-json value="$PROJECT_DIR$/package.json" />
+      <command value="run" />
+      <scripts>
+        <script value="dev" />
+      </scripts>
+      <node-interpreter value="project" />
+      <envs />
+      <method v="2" />
+    </configuration>
+  </component>
+  <component name="SharedIndexes">
+    <attachedChunks>
+      <set>
+        <option value="bundled-js-predefined-d6986cc7102b-4abd2a77f808-JavaScript-WS-262.8665.341" />
+      </set>
+    </attachedChunks>
+  </component>
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="ed50e72e-827a-48c5-ac47-33d25c1da93b" name="Changes" comment="" />
+      <created>1781805506134</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1781805506134</updated>
+      <workItem from="1781805507155" duration="2468000" />
+      <workItem from="1782169903027" duration="5000" />
+      <workItem from="1782169936401" duration="1486000" />
+      <workItem from="1785104409745" duration="6000" />
+    </task>
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+</project>

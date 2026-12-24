@@ -20,15 +20,15 @@ build:
 
 generate:
 	go generate ./...
-	bun run --cwd web generate
+	bun run --cwd web/apps/web generate
 
 lint:
 	golangci-lint run
-	bun run --cwd web lint
+	bun run --cwd web/apps/web lint
 
 test:
 	go test -v -coverprofile=coverage.out -cover ./...
-	bun run --cwd web test
+	bun run --cwd web/apps/web test
 
 test-cover:
 	go tool cover -func=coverage.out
@@ -36,7 +36,7 @@ test-cover:
 format:
 	go fmt ./...
 	golangci-lint fmt
-	bun run --cwd web format
+	bun run --cwd web/apps/web format
 
 check: lint test
 
@@ -60,7 +60,7 @@ dev-api:
 	go tool wgo run cmd/api/api.go
 
 dev-web:
-	bun run --cwd web dev
+	bun run --cwd web/apps/web dev
 
 dev-db:
 	docker compose -f deployments/dev.docker-compose.yml up -d db

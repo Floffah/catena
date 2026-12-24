@@ -95,6 +95,7 @@ export default defineRailway(() => {
         env: {
             CLERK_SECRET_KEY: preserve(),
             NEXT_PUBLIC_CATENA_INSTANCE_URL: `https://${apiDomain}`,
+            NEXT_PUBLIC_CLERK_DOMAIN: preserve(),
             NEXT_PUBLIC_CLERK_FRONTEND_API_URL: preserve(),
             NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: preserve(),
         },

@@ -8,31 +8,32 @@ RUN bun install --frozen-lockfile
 
 ARG CATENA_DIRECT_INSTANCE_URL
 ARG CLERK_SECRET_KEY
+ARG NEXT_PUBLIC_CLERK_DOMAIN
 ARG NEXT_PUBLIC_CATENA_INSTANCE_URL
 ARG NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
 
 ENV CATENA_DIRECT_INSTANCE_URL=$CATENA_DIRECT_INSTANCE_URL
 ENV CLERK_SECRET_KEY=$CLERK_SECRET_KEY
+ENV NEXT_PUBLIC_CLERK_DOMAIN=$NEXT_PUBLIC_CLERK_DOMAIN
 ENV NEXT_PUBLIC_CATENA_INSTANCE_URL=$NEXT_PUBLIC_CATENA_INSTANCE_URL
 ENV NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=$NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
 ENV NEXT_TELEMETRY_DISABLED=1
 
-RUN bun --bun run --cwd web build
+RUN bun --bun run --cwd web/apps/web build
 
 FROM bun AS runner
-WORKDIR /app/web
+WORKDIR /app
 
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV HOSTNAME=0.0.0.0
 ENV PORT=8080
 
-#COPY --from=builder /app/web/public ./public
-COPY --from=builder --link /app/web/.next ./.next
-COPY --from=builder --link /app/web/.next/static ./.next/standalone/web/.next/static
+COPY --from=builder --link /app/web/apps/web/.next/standalone ./
+COPY --from=builder --link /app/web/apps/web/.next/static ./web/apps/web/.next/static
 
 USER bun
 
 EXPOSE 8080
 
-CMD ["bun", "run", ".next/standalone/web/server.js"]
+CMD ["bun", "run", "web/apps/web/server.js"]

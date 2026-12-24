@@ -182,10 +182,12 @@ Catena is not currently production ready. See [CONTRIBUTING.md](CONTRIBUTING.md)
 There are no official templates or deployment paths for self-hosting, but the puzzle pieces do exist.
 
 Catena currently has two main components:
-- The frontend server - next app but also is the main provisioner for auth via Clerk so is currently necessary for login and therefore token management
+- The frontend server (`@catena/web` in [`web/apps/web`](web/apps/web)) runs Next.js and provides Clerk login and token management.
 - The backend - serves the API and Git http backend
   - Requires a postgres 18 or above database
   - Requires a persistent volume (at `/var/lib/catena/git` if using Docker) for storing bare Git repositories
+
+The root Bun workspace also includes `@catena/wake` in [`web/apps/wake`](web/apps/wake), a placeholder for the planned wake-up page.
 
 For the best user experience, the frontend and backend should sit behind a reverse proxy like haproxy, traefik, or our choice: caddy. A Caddyfile is provided in the `deployments` directory for a reference configuration. This is how the official production instance allows user to browse the site at `oncatena.com` and to clone from `https://oncatena.com/author/repo` at the same time.
 
