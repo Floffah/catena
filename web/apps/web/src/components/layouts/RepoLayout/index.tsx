@@ -1,4 +1,5 @@
 import { IconBrandGit } from "@tabler/icons-react";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PropsWithChildren } from "react";
 
@@ -35,9 +36,19 @@ export default async function RepoLayout({
                     <div className="flex items-center gap-1">
                         <h1 className="flex items-center gap-1 text-xl">
                             <IconBrandGit />
-                            {repo.ownerName}
+                            <Link
+                                href={`/${repo.ownerName}`}
+                                className="hover:underline"
+                            >
+                                {repo.ownerName}
+                            </Link>
                             <span className="text-2xl">/</span>
-                            {repo.name}
+                            <Link
+                                href={`/${repo.ownerName}/${repo.name}`}
+                                className="hover:underline"
+                            >
+                                {repo.name}
+                            </Link>
                         </h1>
                     </div>
 

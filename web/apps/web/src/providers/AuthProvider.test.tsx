@@ -1,29 +1,18 @@
 import { render, waitFor } from "@testing-library/react";
-import { afterEach, describe, expect, mock, test } from "bun:test";
+import { afterEach, describe, expect, test } from "bun:test";
 import { HttpResponse, http } from "msw";
 import { PropsWithChildren, useEffect } from "react";
 
+import { setMockClerkToken } from "@/test/clerk";
 import { server } from "@/test/server";
 
 process.env.NEXT_PUBLIC_CATENA_INSTANCE_URL = "http://catena.test";
-
-let token = "initial-token";
-
-mock.module("@clerk/nextjs", () => ({
-    useAuth() {
-        return {
-            getToken: async () => token,
-            isLoaded: true,
-            isSignedIn: true,
-        };
-    },
-}));
 
 const authHeaders: (string | null)[] = [];
 
 afterEach(() => {
     authHeaders.length = 0;
-    token = "initial-token";
+    setMockClerkToken("initial-token");
 });
 
 describe("AuthProvider", () => {
@@ -68,7 +57,7 @@ describe("AuthProvider", () => {
             expect(authHeaders).toEqual(["Bearer initial-token"]);
         });
 
-        token = "updated-token";
+        setMockClerkToken("updated-token");
         view.rerender(<ApiProbe requestKey="second" />);
 
         await waitFor(() => {

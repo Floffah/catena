@@ -1,9 +1,6 @@
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 
-import RepositoryFileTree, {
-    RepositoryFileTreeFallback,
-} from "@/components/views/RepositoryFileTree";
+import { RepositoryBrowseLocation } from "@/components/views/RepositoryBrowseLayout";
 import RepositoryFileViewer from "@/components/views/RepositoryFileViewer";
 import RepositorySubTree from "@/components/views/RepositorySubTree";
 
@@ -11,12 +8,14 @@ export default function RepositoryBrowseView({
     ownerName,
     repoName,
     branch,
+    commitOid,
     path,
     pathType,
 }: {
     ownerName: string;
     repoName: string;
     branch: string;
+    commitOid: string;
     path: string;
     pathType: "blob" | "commit" | "tree";
 }) {
@@ -25,35 +24,30 @@ export default function RepositoryBrowseView({
     }
 
     return (
-        <div className="grid min-w-0 flex-1 gap-4 lg:grid-cols-[16rem_minmax(0,1fr)]">
-            <Suspense fallback={<RepositoryFileTreeFallback />}>
-                <RepositoryFileTree
+        <div className="min-w-0" data-repository-browse-content>
+            <RepositoryBrowseLocation
+                branch={branch}
+                commitOid={commitOid}
+                path={path}
+                pathType={pathType}
+            />
+            {pathType === "tree" && (
+                <RepositorySubTree
                     ownerName={ownerName}
                     repoName={repoName}
                     branch={branch}
                     path={path}
-                    isTree={pathType === "tree"}
                 />
-            </Suspense>
-            <div className="min-w-0">
-                {pathType === "tree" && (
-                    <RepositorySubTree
-                        ownerName={ownerName}
-                        repoName={repoName}
-                        branch={branch}
-                        path={path}
-                    />
-                )}
+            )}
 
-                {pathType === "blob" && (
-                    <RepositoryFileViewer
-                        ownerName={ownerName}
-                        repoName={repoName}
-                        branch={branch}
-                        path={path}
-                    />
-                )}
-            </div>
+            {pathType === "blob" && (
+                <RepositoryFileViewer
+                    ownerName={ownerName}
+                    repoName={repoName}
+                    branch={branch}
+                    path={path}
+                />
+            )}
         </div>
     );
 }

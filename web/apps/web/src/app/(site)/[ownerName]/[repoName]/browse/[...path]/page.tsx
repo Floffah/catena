@@ -36,6 +36,7 @@ export default async function Page({
                 ownerName={ownerName}
                 repoName={repoName}
                 branch={resolvedPath.ref}
+                commitOid={resolvedPath.commitOid}
                 path={resolvedPath.path}
                 pathType={resolvedPath.pathType}
             />
