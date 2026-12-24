@@ -489,8 +489,8 @@ func (s *Server) GetRepositoryFile(ctx context.Context, request GetRepositoryFil
 		Body:          bytes.NewReader(content),
 		ContentLength: int64(len(content)),
 		Headers: GetRepositoryFile200ResponseHeaders{
-			CacheControl:        "private, no-store",
-			XContentTypeOptions: "nosniff",
+			CacheControl:        new("private, no-store"),
+			XContentTypeOptions: new("nosniff"),
 		},
 	}, nil
 }

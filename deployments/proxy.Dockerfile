@@ -1,7 +1,7 @@
 FROM node:24-alpine AS wake
 WORKDIR /app
 
-COPY --from=oven/bun:1.4.5-alpine /usr/local/bin/bun /usr/local/bin/bun
+COPY --from=oven/bun:1.5.0-alpine /usr/local/bin/bun /usr/local/bin/bun
 COPY package.json bun.lock ./
 COPY web/apps/web/package.json ./web/apps/web/
 COPY web/packages/ui/package.json ./web/packages/ui/

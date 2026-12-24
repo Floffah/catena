@@ -220,7 +220,7 @@ the image, sync the pinned Postgres tag in `.railway/railway.ts` before applying
 another IaC plan so it does not revert the patch. See the
 [Railway image auto updates guide](https://docs.railway.com/deployments/image-auto-updates).
 
-Use Bun 1.4.5, Railway CLI 5.76.2 or newer, and Node.js 24 or newer. From the
+Use Bun 1.5.0, Railway CLI 5.91.2 or newer, and Node.js 24 or newer. From the
 repository root, install the IaC SDK and link the existing project and environment.
 
 ```sh

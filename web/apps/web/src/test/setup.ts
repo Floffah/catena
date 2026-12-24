@@ -24,6 +24,7 @@ globals.HTMLButtonElement = window.HTMLButtonElement;
 globals.HTMLInputElement = window.HTMLInputElement;
 globals.HTMLTextAreaElement = window.HTMLTextAreaElement;
 globals.Event = window.Event;
+globals.EventTarget = window.EventTarget;
 globals.MouseEvent = window.MouseEvent;
 globals.KeyboardEvent = window.KeyboardEvent;
 globals.CustomEvent = window.CustomEvent;

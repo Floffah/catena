@@ -19,10 +19,10 @@ import (
 	"github.com/floffah/catena/internal/pkg/db"
 	"github.com/floffah/catena/internal/pkg/gitstore"
 	"github.com/gin-gonic/gin"
-	"github.com/go-jose/go-jose/v3"
-	"github.com/go-jose/go-jose/v3/jwt"
+	"github.com/go-jose/go-jose/v4"
+	"github.com/go-jose/go-jose/v4/jwt"
 	"github.com/google/uuid"
-	"github.com/pashagolub/pgxmock/v5"
+	"github.com/pashagolub/pgxmock/v6"
 	"github.com/zeebo/assert"
 )
 
@@ -62,7 +62,7 @@ func TestRawRepositoryImage(t *testing.T) {
 		token, err := jwt.Signed(signer).Claims(jwt.Claims{
 			Issuer: "https://clerk.oncatena.com", Subject: owner.ClerkUserID,
 			Expiry: jwt.NewNumericDate(now.Add(time.Minute)),
-		}).Claims(map[string]any{"sid": "sess_test", "azp": authorizedParty}).CompactSerialize()
+		}).Claims(map[string]any{"sid": "sess_test", "azp": authorizedParty}).Serialize()
 		assert.Nil(t, err)
 		return token
 	}

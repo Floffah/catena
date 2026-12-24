@@ -1,4 +1,4 @@
-FROM oven/bun:1.4.5-alpine AS bun
+FROM oven/bun:1.5.0-alpine AS bun
 
 FROM bun AS builder
 WORKDIR /app
