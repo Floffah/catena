@@ -1,4 +1,4 @@
-FROM node:24-alpine AS wake
+FROM node:26-alpine AS wake
 WORKDIR /app
 
 COPY --from=oven/bun:1.5.0-alpine /usr/local/bin/bun /usr/local/bin/bun

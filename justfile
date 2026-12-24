@@ -17,6 +17,7 @@ default:
 build:
 	go build -ldflags="{{cli_ldflags}}" -o build/catena cmd/catena/catena.go
 	go build -ldflags="{{api_ldflags}}" -o build/api cmd/api/api.go
+	bun run build:frontend
 
 generate:
 	go generate ./...
@@ -41,7 +42,7 @@ format:
 check: lint test
 
 readme:
-	doctoc README.md --title "## Contents" --minlevel 2 --github
+	bun scripts/update-readme-toc.ts
 
 security-local:
 	golangci-lint run -E gosec

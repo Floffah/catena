@@ -5,7 +5,7 @@ Contributions are welcome, here's how to make them count.
 ## Running in Development
 
 You can do the following to get a development instance running:
-- Install [Go 1.27.5](https://go.dev/dl/), [Bun 1.5.0](https://bun.com/docs/installation), and [Just](https://github.com/casey/just)
+- Install [Go 1.27.5](https://go.dev/dl/), [Bun 1.5.0](https://bun.com/docs/installation), [Node.js 26 LTS](https://nodejs.org/), and [Just](https://github.com/casey/just)
 - Start a postgres instance (e.g. with `docker compose -f deployments/dev.docker-compose.yml up -d db`)
 - Create a [Clerk](https://clerk.com) account and create a new applicatipn
 - Set up `.env` and `web/apps/web/.env.local` using the corresponding `.env.example` files.
@@ -18,7 +18,7 @@ You can do the following to get a development instance running:
 - **Discuss before building big things.** For major features or architectural changes, open an issue first. Once there's agreement, break the work into smaller pieces.
 - **Bug fixes and small improvements can go straight to PR.** Not everything needs a discussion.
 - **Tests are required for new features and bug fixes.** If you add functionality, please add tests to cover it.
-- **Documentation updates are also contributions.** If you see something in the docs that could be clearer, feel free to open a PR to improve it.
+- **Documentation updates are also contributions.** If you see something in the docs that could be clearer, feel free to open a PR to improve it. Run `just readme` after changing README headings to refresh the table of contents.
 - **Keep code in Go or TypeScript.** Avoid adding new languages or dependencies unless absolutely necessary.
 - **Run `just generate`, `just format`, and `just lint` before submitting.** CI checks will fail if these aren't passing.
 

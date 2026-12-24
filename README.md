@@ -9,10 +9,9 @@ Links:
 - [API Docs](https://api.oncatena.com/docs)
 - [Catena mirror on Catena](https://www.oncatena.com/floffah/catena)
 
-<!-- START doctoc generated TOC please keep comment here to allow auto update -->
-<!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
 ## Contents
 
+<!-- BEGIN GENERATED CONTENTS (run just readme to update) -->
 - [What makes Catena different](#what-makes-catena-different)
 - [Roadmap](#roadmap)
 - [Goals](#goals)
@@ -20,8 +19,7 @@ Links:
   - [Railway](#railway)
     - [Railway changes through GitHub](#railway-changes-through-github)
 - [Future architecture](#future-architecture)
-
-<!-- END doctoc generated TOC please keep comment here to allow auto update -->
+<!-- END GENERATED CONTENTS -->
 
 ## What makes Catena different
 
@@ -220,7 +218,7 @@ the image, sync the pinned Postgres tag in `.railway/railway.ts` before applying
 another IaC plan so it does not revert the patch. See the
 [Railway image auto updates guide](https://docs.railway.com/deployments/image-auto-updates).
 
-Use Bun 1.5.0, Railway CLI 5.91.2 or newer, and Node.js 24 or newer. From the
+Use Bun 1.5.0, Railway CLI 5.91.2 or newer, and Node.js 26 LTS. From the
 repository root, install the IaC SDK and link the existing project and environment.
 
 ```sh

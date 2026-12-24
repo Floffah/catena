@@ -14,7 +14,7 @@ const domain = "oncatena.com";
 const apiDomain = `api.${domain}`;
 const port = 8080;
 const migrations = "/app/data/migrations";
-const postgresImage = "ghcr.io/railwayapp-templates/postgres-ssl:18.4";
+const postgresImage = "ghcr.io/railwayapp-templates/postgres-ssl:18.7";
 
 export default defineRailway(() => {
     const replicas = { [region]: 1 };
