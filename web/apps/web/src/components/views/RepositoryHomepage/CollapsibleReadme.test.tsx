@@ -1,5 +1,5 @@
 import { act, render, screen } from "@testing-library/react";
-import { expect, test } from "bun:test";
+import { expect, spyOn, test } from "bun:test";
 
 import ReadmeMarkdown from "@/components/ReadmeMarkdown";
 
@@ -36,6 +36,36 @@ test("expands the homepage README for matching heading links only", () => {
 
         expect(content?.style.maxHeight).toBe("max-content");
     } finally {
+        window.history.replaceState(null, "", "/");
+    }
+});
+
+test("expands an initial heading without overriding browser scroll restoration", () => {
+    const scrollIntoView = spyOn(Element.prototype, "scrollIntoView");
+    window.history.replaceState(null, "", "/o/project#get-started");
+
+    try {
+        render(
+            <CollapsibleReadme>
+                <h2 id="get-started">Get started</h2>
+                <h2 id="next-steps">Next steps</h2>
+            </CollapsibleReadme>,
+        );
+
+        const content = screen
+            .getByRole("heading", { name: "Get started" })
+            .closest<HTMLElement>("[style]");
+        expect(content?.style.maxHeight).toBe("max-content");
+        expect(scrollIntoView).not.toHaveBeenCalled();
+
+        act(() => {
+            window.history.replaceState(null, "", "/o/project#next-steps");
+            window.dispatchEvent(new Event("hashchange"));
+        });
+
+        expect(scrollIntoView).toHaveBeenCalledTimes(1);
+    } finally {
+        scrollIntoView.mockRestore();
         window.history.replaceState(null, "", "/");
     }
 });

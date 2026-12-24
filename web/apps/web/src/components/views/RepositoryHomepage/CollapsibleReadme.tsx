@@ -16,7 +16,7 @@ export default function CollapsibleReadme({ children }: PropsWithChildren) {
     const [target, setTarget] = useState<HTMLElement | null>(null);
 
     useEffect(() => {
-        const openHeading = () => {
+        const openHeading = (scrollToHeading: boolean) => {
             let fragment: string;
             try {
                 fragment = decodeURIComponent(window.location.hash.slice(1));
@@ -33,14 +33,16 @@ export default function CollapsibleReadme({ children }: PropsWithChildren) {
                 heading?.matches("h1, h2, h3, h4, h5, h6") &&
                 readmeRef.current?.contains(heading)
             ) {
-                setTarget(heading);
+                setTarget(scrollToHeading ? heading : null);
                 setExpanded(true);
             }
         };
 
-        openHeading();
-        window.addEventListener("hashchange", openHeading);
-        return () => window.removeEventListener("hashchange", openHeading);
+        // The browser handles the initial fragment and restores scroll on reload.
+        openHeading(false);
+        const onHashChange = () => openHeading(true);
+        window.addEventListener("hashchange", onHashChange);
+        return () => window.removeEventListener("hashchange", onHashChange);
     }, []);
 
     useLayoutEffect(() => {
