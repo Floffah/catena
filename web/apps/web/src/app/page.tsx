@@ -1,15 +1,15 @@
 "use client";
 
-import { SignInButton } from "@clerk/nextjs";
-
-import { Button } from "@catena/ui/components/Button";
+import { redirect } from "next/navigation";
 
 export default function Home() {
-    return (
-        <div className="flex flex-1 items-center justify-center">
-            <SignInButton>
-                <Button>Sign in</Button>
-            </SignInButton>
-        </div>
-    );
+    return redirect("/floffah/catena");
+
+    // return (
+    //     <div className="flex flex-1 items-center justify-center">
+    //         <SignInButton>
+    //             <Button>Sign in</Button>
+    //         </SignInButton>
+    //     </div>
+    // );
 }

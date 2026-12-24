@@ -90,7 +90,7 @@ export default defineRailway(() => {
                 "deployments/frontend*",
             ],
         },
-        healthcheck: "/",
+        healthcheck: "/healthz",
         deploy: { restartPolicyType: "ALWAYS", sleepApplication: true },
         replicas,
         env: {
