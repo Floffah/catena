@@ -309,9 +309,29 @@ export interface paths {
         };
         /**
          * Get Repository File
-         * @description Retrieve a text file at a repository path. Public repositories can be retrieved without authentication.
+         * @description Retrieve the original file bytes at a repository path. Public repositories can be retrieved without authentication.
          */
         get: operations["getRepositoryFile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/repositories/{owner}/{repository}/file/metadata": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Repository File Metadata
+         * @description Retrieve file metadata at a repository path. Public repositories can be retrieved without authentication.
+         */
+        get: operations["getRepositoryFileMetadata"];
         put?: never;
         post?: never;
         delete?: never;
@@ -665,7 +685,7 @@ export interface components {
             encoding: string;
             content: string;
         };
-        RepositoryFile: {
+        RepositoryFileMetadata: {
             ref: string;
             commitOid: string;
             path: string;
@@ -673,9 +693,6 @@ export interface components {
             oid: string;
             /** Format: int64 */
             size: number;
-            /** @example utf-8 */
-            encoding: string;
-            content: string;
         };
         RepositoryLatestCommit: {
             ref: string;
@@ -861,7 +878,8 @@ export type SchemaRepositoryRef = components["schemas"]["RepositoryRef"];
 export type SchemaRepositoryRefType =
     components["schemas"]["RepositoryRefType"];
 export type SchemaRepositoryReadme = components["schemas"]["RepositoryReadme"];
-export type SchemaRepositoryFile = components["schemas"]["RepositoryFile"];
+export type SchemaRepositoryFileMetadata =
+    components["schemas"]["RepositoryFileMetadata"];
 export type SchemaRepositoryLatestCommit =
     components["schemas"]["RepositoryLatestCommit"];
 export type SchemaResolvedRepositoryGitPath =
@@ -1378,10 +1396,44 @@ export interface operations {
             /** @description OK */
             200: {
                 headers: {
+                    "Cache-Control"?: string;
+                    "X-Content-Type-Options"?: string;
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["RepositoryFile"];
+                    "application/octet-stream": string;
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            500: components["responses"]["InternalServerError"];
+        };
+    };
+    getRepositoryFileMetadata: {
+        parameters: {
+            query: {
+                /** @description Branch, tag, or commit to read from. Defaults to the repository default branch. */
+                ref?: string;
+                /** @description File path to read. */
+                path: string;
+            };
+            header?: never;
+            path: {
+                owner: string;
+                repository: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RepositoryFileMetadata"];
                 };
             };
             400: components["responses"]["BadRequest"];
@@ -1425,8 +1477,10 @@ export interface operations {
     resolveRepositoryGitPath: {
         parameters: {
             query: {
-                /** @description Ambiguous path containing a ref followed by an optional repository path. */
+                /** @description A ref followed by an optional repository path. */
                 path: string;
+                /** @description When set, resolve only this leading ref in the path instead of inferring the ref boundary. */
+                ref?: string;
             };
             header?: never;
             path: {

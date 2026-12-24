@@ -52,7 +52,13 @@ export default async function ProfileReadme({
                     <CardTitle>README</CardTitle>
                 </CardHeader>
                 <CardContent>
-                    <ReadmeMarkdown content={readme.content} />
+                    <ReadmeMarkdown
+                        content={readme.content}
+                        ownerName={ownerName}
+                        repoName={ownerName}
+                        gitRef={readme.ref}
+                        path={readme.path}
+                    />
                 </CardContent>
             </article>
         </Card>

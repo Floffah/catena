@@ -11,6 +11,11 @@
 		reverse_proxy {$CATENA_API_UPSTREAM}
 	}
 
+	@raw path_regexp raw ^/raw/[^/]+/[^/]+/file$
+	handle @raw {
+		reverse_proxy {$CATENA_API_UPSTREAM}
+	}
+
 	@git path_regexp git ^/[^/]+/[^/]+/(info/refs|git-upload-pack|git-receive-pack)$
 	handle @git {
 		reverse_proxy {$CATENA_API_UPSTREAM} {

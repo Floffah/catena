@@ -4,7 +4,10 @@ import ReadmeMarkdown from "@/components/ReadmeMarkdown";
 import ShikiCodeBlock, {
     fileNameToLanguage,
 } from "@/components/ShikiCodeBlock";
-import { serverGetRepositoryFile } from "@/lib/server/repository";
+import {
+    serverGetRepositoryFile,
+    serverGetRepositoryFileMetadata,
+} from "@/lib/server/repository";
 
 function isReadmePath(path: string) {
     const name = path.split("/").at(-1)?.toLowerCase();
@@ -23,7 +26,7 @@ export default async function RepositoryFileViewer({
     branch: string;
     path: string;
 }) {
-    const file = await serverGetRepositoryFile(
+    const file = await serverGetRepositoryFileMetadata(
         ownerName,
         repoName,
         branch,
@@ -34,6 +37,17 @@ export default async function RepositoryFileViewer({
         return null;
     }
 
+    const response = await serverGetRepositoryFile(
+        ownerName,
+        repoName,
+        file.commitOid,
+        file.path,
+    );
+    if (!response) {
+        return null;
+    }
+
+    const content = await response.text();
     const shouldRenderMarkdown = isReadmePath(file.path);
 
     return (
@@ -49,7 +63,13 @@ export default async function RepositoryFileViewer({
             </header>
             {shouldRenderMarkdown && (
                 <article className="rounded-lg bg-card p-4 ring-1 ring-foreground/10">
-                    <ReadmeMarkdown content={file.content} />
+                    <ReadmeMarkdown
+                        content={content}
+                        ownerName={ownerName}
+                        repoName={repoName}
+                        gitRef={file.ref}
+                        path={file.path}
+                    />
                 </article>
             )}
             {!shouldRenderMarkdown && (
@@ -58,7 +78,7 @@ export default async function RepositoryFileViewer({
                         lang={fileNameToLanguage(file.name)}
                         className="overflow-x-auto p-4 text-xs leading-relaxed"
                     >
-                        {file.content}
+                        {content}
                     </ShikiCodeBlock>
                 </div>
             )}

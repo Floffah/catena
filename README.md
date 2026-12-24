@@ -194,6 +194,8 @@ For the best user experience, the frontend and backend should sit behind a rever
 For deploying all of the above we provide a `frontend`, `api`, and `proxy` Dockerfile in the `deployments` directory. Currently there is no docker compose file to orchestrate these but it's planned for individuals looking to self-host a basic instance.
 These containers don't rely on any more information than is in the example .env files, except for the variables used in the Caddyfile.
 
+Caddy routes same-origin README image requests under `/raw/` directly to the Go backend. Set `RAW_SESSION_ALLOWED_ORIGINS` on the backend to the trusted web origin or comma-separated origins that issue Clerk browser sessions, such as `https://oncatena.com`. This lets private repository images use the browser session cookie.
+
 ### Railway
 
 The official Railway project is defined in [`.railway/railway.ts`](.railway/railway.ts).
@@ -279,7 +281,7 @@ Rel(developer, gitClient, "Runs clone, fetch, and push commands")
 Rel(gitClient, proxy, "Uses https://oncatena.com/{owner}/{repo}", "Git smart HTTP")
 
 Rel(proxy, web, "Routes normal web pages", "HTTP")
-Rel(proxy, api, "Routes /v1/* API and Git repository paths", "HTTP")
+Rel(proxy, api, "Routes /v1/* API, /raw/* images, and Git repository paths", "HTTP")
 
 Rel(web, api, "Fetches product data during SSR and client interactions", "HTTP/JSON")
 Rel(web, clerk, "Authenticates users and manages account UI", "Clerk SDK")

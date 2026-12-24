@@ -1,6 +1,7 @@
 package api
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"net/http"
@@ -462,7 +463,7 @@ func (s *Server) GetRepositoryFile(ctx context.Context, request GetRepositoryFil
 
 	filePath := strings.TrimSpace(request.Params.Path)
 
-	file, err := s.git.GetFile(ctx, repository, ref, filePath)
+	content, err := s.git.GetFile(ctx, repository, ref, filePath)
 	if err != nil {
 		switch {
 		case errors.Is(err, gitstore.ErrInvalidPath), errors.Is(err, gitstore.ErrInvalidRef):
@@ -484,10 +485,62 @@ func (s *Server) GetRepositoryFile(ctx context.Context, request GetRepositoryFil
 		}
 	}
 
-	return GetRepositoryFile200JSONResponse{
+	return GetRepositoryFile200ApplicationoctetStreamResponse{
+		Body:          bytes.NewReader(content),
+		ContentLength: int64(len(content)),
+		Headers: GetRepositoryFile200ResponseHeaders{
+			CacheControl:        "private, no-store",
+			XContentTypeOptions: "nosniff",
+		},
+	}, nil
+}
+
+func (s *Server) GetRepositoryFileMetadata(ctx context.Context, request GetRepositoryFileMetadataRequestObject) (GetRepositoryFileMetadataResponseObject, error) {
+	repository, accessErr := s.getAccessibleRepository(ctx, request.Owner, request.Repository)
+	if accessErr != nil {
+		switch accessErr.Status {
+		case http.StatusUnauthorized:
+			return GetRepositoryFileMetadata401JSONResponse{
+				UnauthorizedJSONResponse: UnauthorizedJSONResponse{Error: accessErr.Message},
+			}, nil
+		case http.StatusNotFound:
+			return GetRepositoryFileMetadata404JSONResponse{
+				NotFoundJSONResponse: NotFoundJSONResponse{Error: accessErr.Message},
+			}, nil
+		default:
+			return GetRepositoryFileMetadata500JSONResponse{
+				InternalServerErrorJSONResponse: InternalServerErrorJSONResponse{Error: accessErr.Message},
+			}, nil
+		}
+	}
+
+	ref := ""
+	if request.Params.Ref != nil {
+		ref = strings.TrimSpace(*request.Params.Ref)
+	}
+
+	filePath := strings.TrimSpace(request.Params.Path)
+
+	file, err := s.git.GetFileMetadata(ctx, repository, ref, filePath)
+	if err != nil {
+		switch {
+		case errors.Is(err, gitstore.ErrInvalidPath), errors.Is(err, gitstore.ErrInvalidRef):
+			return GetRepositoryFileMetadata400JSONResponse{
+				BadRequestJSONResponse: BadRequestJSONResponse{Error: err.Error()},
+			}, nil
+		case errors.Is(err, gitstore.ErrFileNotFound):
+			return GetRepositoryFileMetadata404JSONResponse{
+				NotFoundJSONResponse: NotFoundJSONResponse{Error: "file not found"},
+			}, nil
+		default:
+			return GetRepositoryFileMetadata500JSONResponse{
+				InternalServerErrorJSONResponse: InternalServerErrorJSONResponse{Error: "failed to load file"},
+			}, nil
+		}
+	}
+
+	return GetRepositoryFileMetadata200JSONResponse{
 		CommitOid: file.CommitOID,
-		Content:   file.Content,
-		Encoding:  "utf-8",
 		Name:      file.Name,
 		Oid:       file.OID,
 		Path:      file.Path,
@@ -577,7 +630,11 @@ func (s *Server) ResolveRepositoryGitPath(ctx context.Context, request ResolveRe
 		}
 	}
 
-	resolved, err := s.git.ResolveGitPath(ctx, repository, request.Params.Path)
+	ref := ""
+	if request.Params.Ref != nil {
+		ref = *request.Params.Ref
+	}
+	resolved, err := s.git.ResolveGitPath(ctx, repository, request.Params.Path, ref)
 	if err != nil {
 		switch {
 		case errors.Is(err, gitstore.ErrInvalidPath):

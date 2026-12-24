@@ -11,6 +11,7 @@ interface ExpandableContentProps extends PropsWithChildren {
     expandLabel?: string;
     collapseLabel?: string;
     className?: string;
+    headingPrefix?: string;
 }
 
 export default function ExpandableContent({
@@ -19,10 +20,55 @@ export default function ExpandableContent({
     expandLabel = "Show full content",
     collapseLabel = "Collapse content",
     className,
+    headingPrefix,
 }: ExpandableContentProps) {
     const contentRef = useRef<HTMLDivElement>(null);
     const [expanded, setExpanded] = useState(false);
     const [canExpand, setCanExpand] = useState(false);
+
+    const [anchorTarget, setAnchorTarget] = useState<HTMLElement | null>(null);
+
+    useEffect(() => {
+        if (!headingPrefix) {
+            return;
+        }
+
+        const openHeading = () => {
+            let hash: string;
+            try {
+                hash = decodeURIComponent(window.location.hash.slice(1));
+            } catch {
+                return;
+            }
+            if (!hash) {
+                return;
+            }
+
+            const target =
+                document.getElementById(hash) ??
+                document.getElementById(headingPrefix + hash);
+            if (
+                target?.id.startsWith(headingPrefix) &&
+                contentRef.current?.contains(target)
+            ) {
+                setExpanded(true);
+                setAnchorTarget(target);
+            }
+        };
+
+        const frame = requestAnimationFrame(openHeading);
+        window.addEventListener("hashchange", openHeading);
+        return () => {
+            cancelAnimationFrame(frame);
+            window.removeEventListener("hashchange", openHeading);
+        };
+    }, [headingPrefix]);
+
+    useEffect(() => {
+        if (expanded) {
+            anchorTarget?.scrollIntoView();
+        }
+    }, [expanded, anchorTarget]);
 
     useEffect(() => {
         const content = contentRef.current;
@@ -73,7 +119,10 @@ export default function ExpandableContent({
                     <Button
                         type="button"
                         variant="secondary"
-                        onClick={() => setExpanded((value) => !value)}
+                        onClick={() => {
+                            setAnchorTarget(null);
+                            setExpanded((value) => !value);
+                        }}
                     >
                         {expanded && (
                             <>

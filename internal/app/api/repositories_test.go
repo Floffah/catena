@@ -183,6 +183,84 @@ func TestGetRepositoryByOwnerAndName(t *testing.T) {
 	})
 }
 
+func TestGetRepositoryFileAndMetadata(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+
+	now := time.Now()
+	repository := testRepository(uuid.New(), uuid.New(), "catena", nil, db.RepositoryVisibilityPublic, "main", now, now)
+	store := gitstore.NewStore(t.TempDir(), requireGit(t))
+	assert.Nil(t, store.CreateRepo(repository))
+	worktree := populateRepositoryTree(t, store.GetRepoPath(repository))
+	image := []byte{0x89, 'P', 'N', 'G', 0x00, 0xff}
+	runRepositoryTestGit(t, worktree, "checkout", "-b", "feature/docs")
+	assert.Nil(t, os.WriteFile(filepath.Join(worktree, "logo.png"), image, 0600))
+	assert.Nil(t, os.WriteFile(filepath.Join(worktree, "empty.txt"), nil, 0600))
+	assert.Nil(t, os.WriteFile(filepath.Join(worktree, "large.dat"), make([]byte, 1024*1024+1), 0600))
+	runRepositoryTestGit(t, worktree, "add", "logo.png", "empty.txt", "large.dat")
+	runRepositoryTestGit(t, worktree, "commit", "-m", "Add binary image")
+	runRepositoryTestGit(t, worktree, "push", "origin", "feature/docs")
+
+	const refQuery = "ref=feature%2Fdocs&path="
+	request := func(t *testing.T, path string, repo db.Repository) *httptest.ResponseRecorder {
+		t.Helper()
+		mock, err := pgxmock.NewPool()
+		assert.Nil(t, err)
+		defer mock.Close()
+		expectRepositoryByOwnerAndName(mock, "floffah", repo.Name, repo)
+
+		router := NewRouter(ServerDeps{DB: mock, Auth: testAuthProvider{}, Git: store})
+		response := httptest.NewRecorder()
+		router.ServeHTTP(response, httptest.NewRequest(http.MethodGet, "/v1/repositories/floffah/catena/"+path, nil))
+		assert.Nil(t, mock.ExpectationsWereMet())
+		return response
+	}
+
+	for _, tt := range []struct {
+		name    string
+		query   string
+		content []byte
+	}{
+		{"default text", "path=README.md", []byte("# Catena\n")},
+		{"binary on selected ref", refQuery + "logo.png", image},
+		{"empty file", refQuery + "empty.txt", nil},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			response := request(t, "file?"+tt.query, repository)
+			assert.Equal(t, response.Code, http.StatusOK)
+			assert.Equal(t, response.Header().Get("Content-Type"), "application/octet-stream")
+			assert.Equal(t, response.Header().Get("X-Content-Type-Options"), "nosniff")
+			assert.That(t, bytes.Equal(response.Body.Bytes(), tt.content))
+		})
+	}
+
+	t.Run("metadata describes an oversized file without loading its contents", func(t *testing.T) {
+		response := request(t, "file/metadata?"+refQuery+"large.dat", repository)
+		assert.Equal(t, response.Code, http.StatusOK)
+		var body RepositoryFileMetadata
+		assert.Nil(t, json.Unmarshal(response.Body.Bytes(), &body))
+		assert.Equal(t, body.Ref, "feature/docs")
+		assert.Equal(t, body.Name, "large.dat")
+		assert.Equal(t, body.Path, "large.dat")
+		assert.Equal(t, body.Size, int64(1024*1024+1))
+		assert.That(t, body.CommitOid != "" && body.Oid != "")
+		var fields map[string]json.RawMessage
+		assert.Nil(t, json.Unmarshal(response.Body.Bytes(), &fields))
+		assert.Equal(t, len(fields), 6)
+
+		oversized := request(t, "file?"+refQuery+"large.dat", repository)
+		assert.Equal(t, oversized.Code, http.StatusBadRequest)
+	})
+
+	for _, endpoint := range []string{"file", "file/metadata"} {
+		t.Run(endpoint+" requires authorization for private repository files", func(t *testing.T) {
+			private := repository
+			private.Visibility = db.RepositoryVisibilityPrivate
+			response := request(t, endpoint+"?"+refQuery+"logo.png", private)
+			assert.Equal(t, response.Code, http.StatusUnauthorized)
+		})
+	}
+}
+
 func TestGetRepositoryTree(t *testing.T) {
 	gin.SetMode(gin.TestMode)
 
@@ -833,7 +911,7 @@ func requireGit(t *testing.T) string {
 	return gitBin
 }
 
-func populateRepositoryTree(t *testing.T, remotePath string) {
+func populateRepositoryTree(t *testing.T, remotePath string) string {
 	t.Helper()
 
 	worktree := t.TempDir()
@@ -848,6 +926,7 @@ func populateRepositoryTree(t *testing.T, remotePath string) {
 	runRepositoryTestGit(t, worktree, "add", ".")
 	runRepositoryTestGit(t, worktree, "commit", "-m", "Initial content")
 	runRepositoryTestGit(t, worktree, "push", "origin", "main")
+	return worktree
 }
 
 func assertRepositoryTreeContains(t *testing.T, tree RepositoryTree, path string, entryType RepositoryTreeEntryType) {
