@@ -2,9 +2,9 @@ import { Suspense } from "react";
 
 import { RepositoryHeader } from "@/components/views/RepositoryHomepage/RepositoryHeader";
 
+import HomepageReadme from "./HomepageReadme";
 import RepositoryAside from "./RepositoryAside";
 import { RepositoryFileList } from "./RepositoryFileList";
-import { RepositoryReadme } from "./RepositoryReadme";
 
 export default async function RepositoryHomepage({
     ownerName,
@@ -23,7 +23,7 @@ export default async function RepositoryHomepage({
                     repoName={repoName}
                     currentRef={currentRef}
                 />
-                <RepositoryReadme
+                <HomepageReadme
                     ownerName={ownerName}
                     repoName={repoName}
                     currentRef={currentRef}

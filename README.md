@@ -128,7 +128,7 @@ In no order. Features marked with \* are differentiating features. All of these 
 - **FR-004** Store product data in Postgres.
 - **FR-005** Expose an OpenAPI HTTP/JSON product API.
 - **FR-006** Provide a Next.js web UI for repository creation and browsing.
-- **FR-007** Support repository README, tree, branch, commit, and path resolution views.
+- **FR-007** Support repository README, tree, branch, commit, and path resolution views. Render `.md` and `.markdown` files in the repository browser.
 - **FR-008** Have an intentionally limited issue tracker for triage NOT project management.
 - **FR-009** \* Provide first-class integration with external project management tools like grapharc or Linear.
 - **FR-010** Provide a pull request system.
@@ -198,7 +198,7 @@ For the best user experience, the frontend and backend should sit behind a rever
 For deploying all of the above we provide a `frontend`, `api`, and `proxy` Dockerfile in the `deployments` directory. Currently there is no docker compose file to orchestrate these but it's planned for individuals looking to self-host a basic instance.
 These containers don't rely on any more information than is in the example .env files, except for the variables used in the Caddyfile.
 
-Caddy routes same-origin README image requests under `/raw/` directly to the Go backend. Set `RAW_SESSION_ALLOWED_ORIGINS` on the backend to the trusted web origin or comma-separated origins that issue Clerk browser sessions, such as `https://oncatena.com`. This lets private repository images use the browser session cookie.
+Caddy routes same-origin repository Markdown image requests under `/raw/` directly to the Go backend. Set `RAW_SESSION_ALLOWED_ORIGINS` on the backend to the trusted web origin or comma-separated origins that issue Clerk browser sessions, such as `https://oncatena.com`. This lets private repository images use the browser session cookie.
 
 ### Railway
 

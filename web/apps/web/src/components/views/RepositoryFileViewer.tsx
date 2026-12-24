@@ -9,12 +9,6 @@ import {
     serverGetRepositoryFileMetadata,
 } from "@/lib/server/repository";
 
-function isReadmePath(path: string) {
-    const name = path.split("/").at(-1)?.toLowerCase();
-
-    return name === "readme.md" || name === "readme";
-}
-
 export default async function RepositoryFileViewer({
     ownerName,
     repoName,
@@ -48,7 +42,9 @@ export default async function RepositoryFileViewer({
     }
 
     const content = await response.text();
-    const shouldRenderMarkdown = isReadmePath(file.path);
+    const name = file.name.toLowerCase();
+    const shouldRenderMarkdown =
+        name === "readme" || /\.(md|markdown)$/.test(name);
 
     return (
         <main className="flex flex-col gap-4">
@@ -61,7 +57,7 @@ export default async function RepositoryFileViewer({
                     {file.size.toLocaleString()} bytes
                 </span>
             </header>
-            {shouldRenderMarkdown && (
+            {shouldRenderMarkdown ? (
                 <article className="rounded-lg bg-card p-4 ring-1 ring-foreground/10">
                     <ReadmeMarkdown
                         content={content}
@@ -71,8 +67,7 @@ export default async function RepositoryFileViewer({
                         path={file.path}
                     />
                 </article>
-            )}
-            {!shouldRenderMarkdown && (
+            ) : (
                 <div className="overflow-hidden rounded-lg bg-card ring-1 ring-foreground/10">
                     <ShikiCodeBlock
                         lang={fileNameToLanguage(file.name)}

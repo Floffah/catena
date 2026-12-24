@@ -8,67 +8,24 @@ import { cn } from "@catena/ui/lib/cn";
 
 interface ExpandableContentProps extends PropsWithChildren {
     collapsedHeight?: number;
-    expandLabel?: string;
-    collapseLabel?: string;
     className?: string;
-    headingPrefix?: string;
+    contentClassName?: string;
+    expanded?: boolean;
+    onExpandedChange?: (expanded: boolean) => void;
 }
 
 export default function ExpandableContent({
     children,
     collapsedHeight = 560,
-    expandLabel = "Show full content",
-    collapseLabel = "Collapse content",
     className,
-    headingPrefix,
+    contentClassName,
+    expanded: controlledExpanded,
+    onExpandedChange,
 }: ExpandableContentProps) {
     const contentRef = useRef<HTMLDivElement>(null);
-    const [expanded, setExpanded] = useState(false);
+    const [internalExpanded, setInternalExpanded] = useState(false);
+    const expanded = controlledExpanded ?? internalExpanded;
     const [canExpand, setCanExpand] = useState(false);
-
-    const [anchorTarget, setAnchorTarget] = useState<HTMLElement | null>(null);
-
-    useEffect(() => {
-        if (!headingPrefix) {
-            return;
-        }
-
-        const openHeading = () => {
-            let hash: string;
-            try {
-                hash = decodeURIComponent(window.location.hash.slice(1));
-            } catch {
-                return;
-            }
-            if (!hash) {
-                return;
-            }
-
-            const target =
-                document.getElementById(hash) ??
-                document.getElementById(headingPrefix + hash);
-            if (
-                target?.id.startsWith(headingPrefix) &&
-                contentRef.current?.contains(target)
-            ) {
-                setExpanded(true);
-                setAnchorTarget(target);
-            }
-        };
-
-        const frame = requestAnimationFrame(openHeading);
-        window.addEventListener("hashchange", openHeading);
-        return () => {
-            cancelAnimationFrame(frame);
-            window.removeEventListener("hashchange", openHeading);
-        };
-    }, [headingPrefix]);
-
-    useEffect(() => {
-        if (expanded) {
-            anchorTarget?.scrollIntoView();
-        }
-    }, [expanded, anchorTarget]);
 
     useEffect(() => {
         const content = contentRef.current;
@@ -98,6 +55,7 @@ export default function ExpandableContent({
                 className={cn(
                     "overflow-hidden transition-[max-height] duration-300 ease-out interpolate-allow",
                     expanded && "max-h-none",
+                    contentClassName,
                 )}
                 style={
                     expanded
@@ -119,22 +77,25 @@ export default function ExpandableContent({
                     <Button
                         type="button"
                         variant="secondary"
+                        aria-expanded={expanded}
                         onClick={() => {
-                            setAnchorTarget(null);
-                            setExpanded((value) => !value);
+                            if (controlledExpanded === undefined) {
+                                setInternalExpanded(!expanded);
+                            }
+                            onExpandedChange?.(!expanded);
                         }}
                     >
                         {expanded && (
                             <>
                                 <IconChevronUp />
-                                {collapseLabel}
+                                Collapse
                             </>
                         )}
 
                         {!expanded && (
                             <>
                                 <IconChevronDown />
-                                {expandLabel}
+                                Show full content
                             </>
                         )}
                     </Button>

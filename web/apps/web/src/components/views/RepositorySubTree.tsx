@@ -1,5 +1,6 @@
 import { RepositoryFileList } from "@/components/views/RepositoryHomepage/RepositoryFileList";
-import { RepositoryReadme } from "@/components/views/RepositoryHomepage/RepositoryReadme";
+import { RepositoryReadme } from "@/components/views/RepositoryReadme";
+import { Card, CardContent } from "@catena/ui/components/Card";
 
 export default async function RepositorySubTree({
     ownerName,
@@ -21,12 +22,18 @@ export default async function RepositorySubTree({
                 path={path}
             />
 
-            <RepositoryReadme
-                ownerName={ownerName}
-                repoName={repoName}
-                currentRef={branch}
-                path={path}
-            />
+            <Card asChild className="not-has-data-readme-markdown:hidden">
+                <article>
+                    <CardContent>
+                        <RepositoryReadme
+                            ownerName={ownerName}
+                            repoName={repoName}
+                            currentRef={branch}
+                            path={path}
+                        />
+                    </CardContent>
+                </article>
+            </Card>
         </main>
     );
 }

@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { expect, test } from "bun:test";
 
 import ReadmeMarkdown from "@/components/ReadmeMarkdown";
@@ -54,31 +54,13 @@ test("makes table of contents links target GitHub-style heading slugs", () => {
         .getByRole("link", { name: "Contents" })
         .getAttribute("href");
     expect(headings.map(({ id }) => id)).toEqual([
-        "readme-heading-get-started",
-        "readme-heading-get-started-1",
+        "get-started",
+        "get-started-1",
     ]);
     expect(target).toBe("#" + headings[1].id);
     expect(screen.getByRole("link", { name: "1" }).getAttribute("href")).toBe(
         "#user-content-fn-tip",
     );
-});
-
-test("opens the README for incoming bare heading fragments", async () => {
-    render(<ReadmeMarkdown {...repository} content="## Get started" />);
-    const heading = screen.getByRole("heading", { name: "Get started" });
-    try {
-        act(() => {
-            window.location.hash = "get-started";
-            window.dispatchEvent(new Event("hashchange"));
-        });
-        await waitFor(() => {
-            expect(heading.closest("[style]")?.getAttribute("style")).toContain(
-                "max-content",
-            );
-        });
-    } finally {
-        window.history.replaceState(null, "", "/");
-    }
 });
 
 test("resolves repository paths and keeps safe external URLs", () => {
